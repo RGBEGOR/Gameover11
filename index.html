@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Палестина: город под небом конфликта</title>
+  <style>
+    :root{
+      --bg:#0b1116;
+      --bg2:#111d27;
+      --panel:#142430;
+      --panel2:#18303f;
+      --text:#eef5f9;
+      --muted:#b9c8d2;
+      --gold:#d8b85d;
+      --gold2:#f3dfa3;
+      --line:rgba(216,184,93,.18);
+      --ok:#78d994;
+      --bad:#ff8877;
+      --danger:#ff634d;
+      --green:#138a4b;
+      --shadow:0 18px 50px rgba(0,0,0,.34);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      min-height:100%;
+      color:var(--text);
+      font-family:"Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(216,184,93,.08), transparent 26%),
+        linear-gradient(180deg,#0b1116 0%, #101925 40%, #070c10 100%);
+    }
+    body{overflow-x:hidden}
+
+    .app{
+      max-width:1480px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .topbar{
+      display:grid;
+      grid-template-columns:minmax(0,1.28fr) minmax(340px, 460px);
+      gap:16px;
+      margin-bottom:16px;
+      align-items:stretch;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(24,48,63,.96), rgba(14,25,34,.96));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      min-width:0;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .title-card{
+      padding:22px 24px;
+      isolation:isolate;
+    }
+
+    .title-card::before{
+      content:"";
+      position:absolute;
+      inset:auto auto -80px -70px;
+      width:240px;
+      height:240px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(216,184,93,.15), transparent 70%);
+      z-index:-1;
+    }
+
+    .title-card::after{
+      content:"";
+      position:absolute;
+      inset:-80px -90px auto auto;
+      width:260px;
+      height:260px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(19,138,75,.14), transparent 70%);
+      z-index:-1;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size:clamp(30px, 4vw, 46px);
+      line-height:1.02;
+      letter-spacing:.3px;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      margin:0;
+      font-size:15px;
+      line-height:1.67;
+      max-width:900px;
+    }
+
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:18px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      font-weight:800;
+      transition:.22s ease;
+      font-family:inherit;
+    }
+
+    .btn{
+      background:linear-gradient(180deg,var(--gold2),var(--gold));
+      color:#231701;
+      padding:12px 16px;
+      box-shadow:0 8px 18px rgba(216,184,93,.18);
+    }
+
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(1px)}
+
+    .btn-ghost{
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.08);
+      padding:12px 16px;
+    }
+
+    .stats{
+      padding:16px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      align-content:start;
+    }
+
+    .stat{
+      background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:14px 14px 12px;
+      min-width:0;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .stat::after{
+      content:"";
+      position:absolute;
+      inset:auto -18px -18px auto;
+      width:74px;
+      height:74px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(243,223,163,.12), transparent 70%);
+    }
+
+    .stat-label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .stat-value{
+      font-size:28px;
+      font-weight:900;
+      line-height:1;
+      word-break:break-word;
+    }
+
+    .stat-value.small{
+      font-size:22px;
+      line-height:1.1;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 390px;
+      gap:16px;
+      align-items:start;
+    }
+
+    .city-card{padding:16px}
+    .quiz-card{padding:18px; position:sticky; top:14px}
+
+    .city-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+
+    .city-head h2,
+    .quiz-card h2{
+      margin:0;
+      font-size:22px;
+      line-height:1.2;
+    }
+
+    .progress-wrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-size:14px;
+      flex-wrap:wrap;
+    }
+
+    .progress{
+      width:220px;
+      max-width:100%;
+      height:10px;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+      flex:0 0 auto;
+    }
+
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--green),#9ce2b1);
+      transition:width .45s ease;
+      box-shadow:0 0 18px rgba(19,138,75,.34);
+    }
+
+    .progress-hint{
+      font-size:12px;
+      color:#ebf3dd;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      padding:6px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+    }
+
+    .city-scene{
+      position:relative;
+      width:100%;
+      height:clamp(430px, 52vw, 660px);
+      min-height:430px;
+      border-radius:24px;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 76% 16%, rgba(255,228,169,.18), transparent 12%),
+        linear-gradient(180deg, #1b3040 0%, #28465b 30%, #3b5e67 52%, #7d6749 76%, #92724c 100%);
+      border:1px solid rgba(255,255,255,.06);
+      isolation:isolate;
+    }
+
+    .city-scene::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 78% 16%, rgba(255,255,255,.07), transparent 16%),
+        linear-gradient(180deg, rgba(0,0,0,.03), rgba(0,0,0,0));
+      pointer-events:none;
+      z-index:1;
+    }
+
+    .city-scene::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at center, rgba(255,180,120,0), rgba(122,14,8,0));
+      z-index:35;
+      pointer-events:none;
+      transition:.45s ease;
+    }
+
+    .city-scene.under-attack::after{
+      background:radial-gradient(circle at center, rgba(255,180,120,.08), rgba(122,14,8,.30));
+    }
+
+    .city-scene.danger{
+      filter:saturate(.94) contrast(1.03);
+    }
+
+    .city-scene.invaded{
+      filter:saturate(.74) contrast(1.02);
+    }
+
+    .sky-stars{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(255,255,255,.7) 0 1px, transparent 2px),
+        radial-gradient(circle at 18% 25%, rgba(255,255,255,.55) 0 1px, transparent 2px),
+        radial-gradient(circle at 32% 14%, rgba(255,255,255,.75) 0 1px, transparent 2px),
+        radial-gradient(circle at 49% 17%, rgba(255,255,255,.8) 0 1px, transparent 2px),
+        radial-gradient(circle at 61% 12%, rgba(255,255,255,.6) 0 1px, transparent 2px),
+        radial-gradient(circle at 78% 22%, rgba(255,255,255,.75) 0 1px, transparent 2px),
+        radial-gradient(circle at 90% 14%, rgba(255,255,255,.65) 0 1px, transparent 2px);
+      opacity:.62;
+      z-index:1;
+    }
+
+    .sun{
+      position:absolute;
+      right:8%;
+      top:8%;
+      width:clamp(76px, 8vw, 104px);
+      height:clamp(76px, 8vw, 104px);
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 35%, #fff8cf 0 30%, #f6d374 58%, #d0a544 100%);
+      box-shadow:0 0 34px rgba(243,223,163,.28);
+      z-index:2;
+    }
+
+    .haze{
+      position:absolute;
+      left:-10%;
+      right:-10%;
+      height:12%;
+      z-index:6;
+      pointer-events:none;
+      background:linear-gradient(90deg, rgba(236,244,236,0), rgba(236,244,236,.07), rgba(236,244,236,0));
+      filter:blur(8px);
+      opacity:.28;
+      animation:hazeDrift 22s linear infinite;
+    }
+
+    .haze1{bottom:34%; animation-duration:24s}
+    .haze2{bottom:26%; animation-duration:31s; opacity:.22}
+    .haze3{bottom:18%; animation-duration:28s; opacity:.18}
+
+    @keyframes hazeDrift{
+      from{transform:translateX(-10%)}
+      to{transform:translateX(10%)}
+    }
+
+    .cloud{
+      position:absolute;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      z-index:2;
+      filter:blur(.4px);
+      animation:floatCloud 28s linear infinite;
+    }
+    .cloud::before,.cloud::after{
+      content:"";
+      position:absolute;
+      background:inherit;
+      border-radius:inherit;
+    }
+    .cloud1{width:120px;height:32px;top:16%;left:-130px}
+    .cloud1::before{width:40px;height:40px;left:18px;top:-12px}
+    .cloud1::after{width:56px;height:36px;right:14px;top:-10px}
+    .cloud2{
+      width:170px;height:40px;top:24%;left:-210px;
+      animation-duration:35s;
+      animation-delay:-9s;
+      opacity:.68;
+    }
+    .cloud2::before{width:58px;height:50px;left:24px;top:-16px}
+    .cloud2::after{width:76px;height:48px;right:18px;top:-14px}
+
+    @keyframes floatCloud{
+      from{transform:translateX(0)}
+      to{transform:translateX(1600px)}
+    }
+
+    .hill{
+      position:absolute;
+      left:-4%;
+      right:-4%;
+      border-radius:50% 50% 0 0 / 100% 100% 0 0;
+      z-index:3;
+    }
+
+    .hill1{
+      bottom:25%;
+      height:22%;
+      background:linear-gradient(180deg,#94714c,#75583d);
+    }
+
+    .hill2{
+      bottom:16%;
+      height:20%;
+      background:linear-gradient(180deg,#b08a57,#8a6a46);
+      z-index:4;
+    }
+
+    .road{
+      position:absolute;
+      left:8%;
+      right:8%;
+      bottom:8%;
+      height:12%;
+      z-index:5;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0)),
+        linear-gradient(180deg,#cab28b,#9b7a51);
+      clip-path:polygon(30% 100%, 39% 0, 61% 0, 70% 100%);
+      filter:blur(.3px);
+      opacity:.86;
+    }
+
+    .olive{
+      position:absolute;
+      z-index:8;
+    }
+
+    .olive .trunk{
+      position:absolute;
+      left:42%;
+      bottom:0;
+      width:14%;
+      height:38%;
+      border-radius:10px;
+      background:linear-gradient(180deg,#8f6b42,#5e4426);
+    }
+
+    .olive .crown{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      height:66%;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 30% 35%, rgba(255,255,255,.12), transparent 18%),
+        linear-gradient(180deg,#598547,#355d33);
+      box-shadow:inset 0 -18px 20px rgba(0,0,0,.12);
+    }
+
+    .olive.left{left:4%; bottom:16%; width:10%; height:24%}
+    .olive.right{right:6%; bottom:14%; width:11%; height:28%}
+
+    .building{
+      position:absolute;
+      opacity:0;
+      transform:translateY(18px) scale(.92);
+      transform-origin:center bottom;
+      transition:opacity .72s ease, transform .72s ease, filter .45s ease;
+      filter:drop-shadow(0 14px 18px rgba(0,0,0,.28));
+    }
+
+    .building.front{z-index:12}
+    .building.mid{z-index:11}
+    .building.back{z-index:10}
+    .building.hero{z-index:13}
+    .building.fort{z-index:14}
+
+    .building.built{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      animation:popIn .86s ease;
+    }
+
+    .building.destroyed{
+      opacity:.85;
+      transform:translateY(0) scale(.98);
+      filter:grayscale(.95) brightness(.58) contrast(1.08) drop-shadow(0 16px 20px rgba(70,0,0,.42));
+    }
+
+    .building.destroyed .window,
+    .building.destroyed .light,
+    .building.destroyed .flag-cloth,
+    .building.destroyed .dish,
+    .building.destroyed .rocket{
+      opacity:.18 !important;
+      box-shadow:none !important;
+    }
+
+    .building.destroyed::after{
+      content:"";
+      position:absolute;
+      left:8%;
+      right:8%;
+      top:8%;
+      height:24%;
+      background:radial-gradient(circle, rgba(30,30,30,.42), transparent 70%);
+      filter:blur(8px);
+      pointer-events:none;
+    }
+
+    @keyframes popIn{
+      0%{transform:translateY(30px) scale(.84)}
+      60%{transform:translateY(-5px) scale(1.03)}
+      100%{transform:translateY(0) scale(1)}
+    }
+
+    .spark{
+      position:absolute;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:radial-gradient(circle, #fff6d7 0%, #f5d677 40%, rgba(245,214,119,0) 72%);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .building.built .spark{animation:sparkle 1.3s ease}
+    @keyframes sparkle{
+      0%{opacity:0; transform:scale(.2)}
+      25%{opacity:1}
+      100%{opacity:0; transform:translateY(-34px) scale(1.8)}
+    }
+
+    .build-label{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:-34px;
+      font-size:13px;
+      color:#edf5de;
+      background:rgba(0,0,0,.34);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      white-space:nowrap;
+      backdrop-filter:blur(3px);
+      pointer-events:none;
+    }
+
+    .window{
+      position:absolute;
+      background:#ffe59d;
+      border:2px solid rgba(0,0,0,.12);
+      border-radius:5px;
+      opacity:.76;
+      animation:lamp 2.6s infinite ease-in-out;
+    }
+
+    .light{
+      position:absolute;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,238,183,.92), rgba(255,238,183,0) 72%);
+      box-shadow:0 0 16px rgba(255,230,140,.34);
+      opacity:.78;
+    }
+
+    @keyframes lamp{
+      0%,100%{background:#f6df8a; box-shadow:none; opacity:.72}
+      20%,30%,62%,78%{
+        background:#fff1b6;
+        box-shadow:0 0 10px rgba(255,232,160,.58), inset 0 0 5px rgba(255,249,214,.92);
+        opacity:1;
+      }
+      42%{
+        background:#efd98c;
+        box-shadow:0 0 4px rgba(255,225,140,.14);
+      }
+    }
+
+    .flag-pole{
+      position:absolute;
+      width:4px;
+      background:#d8d0c0;
+      border-radius:999px;
+    }
+
+    .flag-cloth{
+      position:absolute;
+      left:100%;
+      top:2px;
+      width:28px;
+      height:16px;
+      background:linear-gradient(180deg,#111 0 33%, #fff 33% 66%, #138a4b 66% 100%);
+      clip-path:polygon(0 0,100% 10%,84% 100%,0 100%);
+      transform-origin:left center;
+      animation:flagWave 1.3s ease-in-out infinite;
+      box-shadow:0 0 8px rgba(19,138,75,.18);
+    }
+
+    .flag-cloth::before{
+      content:"";
+      position:absolute;
+      inset:0 auto 0 0;
+      width:32%;
+      background:#cf3f37;
+    }
+
+    @keyframes flagWave{
+      0%,100%{transform:skewY(0deg) scaleY(1)}
+      50%{transform:skewY(5deg) scaleY(.92)}
+    }
+
+    /* --- stages --- */
+    .quarter1{left:5%; bottom:18%; width:14%; height:20%}
+    .quarter1 .house{
+      position:absolute;
+      bottom:0;
+      width:28%;
+      height:58%;
+      background:linear-gradient(180deg,#ddd0bb,#b89d79);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:8px;
+    }
+    .quarter1 .h1{left:0}
+    .quarter1 .h2{left:34%; height:66%}
+    .quarter1 .h3{right:0}
+    .quarter1 .roof{
+      position:absolute;
+      width:34%;
+      height:26%;
+      background:#7a5c3d;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .quarter1 .r1{left:-3%; bottom:54%}
+    .quarter1 .r2{left:31%; bottom:62%}
+    .quarter1 .r3{right:-3%; bottom:54%}
+    .quarter1 .window.w1{left:8%; bottom:14%; width:8%; height:12%}
+    .quarter1 .window.w2{left:44%; bottom:18%; width:8%; height:12%}
+    .quarter1 .window.w3{right:8%; bottom:14%; width:8%; height:12%}
+
+    .quarter2{left:20%; bottom:18%; width:14%; height:23%}
+    .quarter2 .tower{
+      position:absolute;
+      bottom:0;
+      width:30%;
+      background:linear-gradient(180deg,#e2d8c7,#bca17d);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:10px 10px 6px 6px;
+    }
+    .quarter2 .t1{left:0; height:70%}
+    .quarter2 .t2{left:35%; height:88%}
+    .quarter2 .t3{right:0; height:62%}
+    .quarter2 .window{width:8%; height:10%}
+    .quarter2 .w1{left:7%; bottom:20%}
+    .quarter2 .w2{left:42%; bottom:26%}
+    .quarter2 .w3{right:7%; bottom:18%}
+    .quarter2 .flag-pole{left:49%; top:0; height:28%}
+
+    .grove{left:36%; bottom:18%; width:11%; height:16%}
+    .grove .tree{
+      position:absolute;
+      bottom:0;
+      width:26%;
+      height:100%;
+    }
+    .grove .tree .trunk{
+      position:absolute;
+      left:40%; bottom:0; width:20%; height:34%;
+      background:#6f5231; border-radius:8px;
+    }
+    .grove .tree .crown{
+      position:absolute;
+      left:0; top:0; width:100%; height:62%;
+      border-radius:50%;
+      background:linear-gradient(180deg,#5e8f41,#376431);
+      box-shadow:inset 0 -10px 12px rgba(0,0,0,.12);
+    }
+    .grove .tree.t1{left:0}
+    .grove .tree.t2{left:34%; height:94%}
+    .grove .tree.t3{right:0; height:88%}
+
+    .cistern{left:48%; bottom:18%; width:7%; height:25%}
+    .cistern .legs{
+      position:absolute; inset:auto 18% 0 18%; height:52%;
+      background:
+        linear-gradient(90deg, transparent 0 12%, #6e5b47 12% 18%, transparent 18% 32%, #6e5b47 32% 38%, transparent 38% 62%, #6e5b47 62% 68%, transparent 68% 82%, #6e5b47 82% 88%, transparent 88%);
+    }
+    .cistern .tank{
+      position:absolute; left:6%; right:6%; top:0; height:38%;
+      background:linear-gradient(180deg,#98b6c6,#5f8292);
+      border-radius:12px;
+      border:2px solid rgba(0,0,0,.14);
+    }
+    .cistern .light{left:34%; top:8%; width:32%; height:18%}
+
+    .school{left:58%; bottom:18%; width:11%; height:19%}
+    .school .base{
+      position:absolute; inset:auto 0 0 0; height:66%;
+      background:linear-gradient(180deg,#e8decf,#bea37c);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:8px;
+    }
+    .school .roof{
+      position:absolute; left:0; right:0; top:12%; height:26%;
+      background:#7d5c39;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .school .door{
+      position:absolute; left:43%; bottom:0; width:14%; height:26%;
+      background:#714f2e; border-radius:10px 10px 0 0;
+    }
+    .school .window.w1{left:18%; top:56%; width:10%; height:14%}
+    .school .window.w2{right:18%; top:56%; width:10%; height:14%}
+    .school .flag-pole{left:48%; top:-8%; height:28%}
+
+    .clinic{left:72%; bottom:18%; width:10%; height:18%}
+    .clinic .base{
+      position:absolute; inset:auto 0 0 0; height:64%;
+      background:linear-gradient(180deg,#f0e5d7,#c7ab82);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:8px;
+    }
+    .clinic .roof{
+      position:absolute; left:0; right:0; top:10%; height:26%;
+      background:#6f5336;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .clinic .door{
+      position:absolute; left:42%; bottom:0; width:16%; height:28%;
+      background:#6f4d2c; border-radius:10px 10px 0 0;
+    }
+    .clinic .sign{
+      position:absolute; left:39%; top:40%; width:22%; height:18%;
+      background:#fff;
+      border-radius:8px;
+      box-shadow:0 0 0 2px rgba(0,0,0,.1);
+    }
+    .clinic .sign::before,
+    .clinic .sign::after{
+      content:"";
+      position:absolute;
+      background:#138a4b;
+      border-radius:2px;
+    }
+    .clinic .sign::before{left:40%; top:18%; width:20%; height:64%}
+    .clinic .sign::after{left:18%; top:40%; width:64%; height:20%}
+
+    .market{left:7%; bottom:31%; width:13%; height:15%}
+    .market .stall{
+      position:absolute; bottom:0; width:30%; height:52%;
+      background:#c9b090;
+      border:2px solid rgba(0,0,0,.12);
+      border-radius:6px;
+    }
+    .market .s1{left:0}
+    .market .s2{left:35%}
+    .market .s3{right:0}
+    .market .awning{
+      position:absolute; width:34%; height:22%;
+      background:repeating-linear-gradient(90deg,#cf3f37 0 8px,#fff 8px 16px,#138a4b 16px 24px);
+      border-radius:8px 8px 0 0;
+    }
+    .market .a1{left:-2%; bottom:48%}
+    .market .a2{left:33%; bottom:48%}
+    .market .a3{right:-2%; bottom:48%}
+
+    .workshop{left:23%; bottom:31%; width:12%; height:17%}
+    .workshop .base{
+      position:absolute; inset:auto 0 0 0; height:56%;
+      background:linear-gradient(180deg,#d8ccb9,#b1936d);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:8px;
+    }
+    .workshop .roof{
+      position:absolute; left:0; right:0; top:14%; height:26%;
+      background:#694a31;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .workshop .chimney{
+      position:absolute; right:12%; top:2%; width:10%; height:28%;
+      background:linear-gradient(180deg,#918b7f,#6b655b);
+      border-radius:4px 4px 0 0;
+    }
+    .workshop .window.w1{left:18%; bottom:18%; width:10%; height:12%}
+    .workshop .window.w2{right:18%; bottom:18%; width:10%; height:12%}
+    .workshop .smoke{
+      position:absolute; left:74%; top:-2%; width:16px; height:16px;
+      border-radius:50%;
+      background:rgba(230,236,234,.16);
+      opacity:0;
+      filter:blur(1px);
+      transform:translateY(0) scale(.7);
+    }
+    .building.built.workshop .smoke{animation:smokeUp 3s ease-out infinite}
+    .workshop .s1{animation-delay:0s}.workshop .s2{animation-delay:1s}.workshop .s3{animation-delay:2s}
+    @keyframes smokeUp{
+      0%{opacity:0; transform:translate(0,0) scale(.5)}
+      20%{opacity:.75}
+      100%{opacity:0; transform:translate(12px,-54px) scale(1.5)}
+    }
+
+    .solar{left:39%; bottom:30%; width:13%; height:13%}
+    .solar .panel{
+      position:absolute;
+      bottom:0;
+      width:28%;
+      height:54%;
+      background:linear-gradient(180deg,#244a67,#142a3d);
+      border:2px solid rgba(160,205,230,.18);
+      transform:skew(-18deg);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);
+    }
+    .solar .p1{left:0}
+    .solar .p2{left:35%}
+    .solar .p3{right:0}
+    .solar .light{width:26%; height:12%}
+    .solar .l1{left:6%; top:18%}
+    .solar .l2{left:40%; top:22%}
+    .solar .l3{right:4%; top:18%}
+
+    .admin{left:55%; bottom:30%; width:13%; height:19%}
+    .admin .base{
+      position:absolute; inset:auto 0 0 0; height:60%;
+      background:linear-gradient(180deg,#e6dccd,#c2a57f);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:8px;
+    }
+    .admin .roof{
+      position:absolute; left:0; right:0; top:8%; height:20%;
+      background:#6f5336;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .admin .pillar{
+      position:absolute; bottom:0; width:10%; height:42%;
+      background:#d9ccb8; border-radius:6px 6px 0 0;
+    }
+    .admin .p1{left:18%}.admin .p2{left:34%}.admin .p3{right:34%}.admin .p4{right:18%}
+    .admin .door{
+      position:absolute; left:42%; bottom:0; width:16%; height:26%;
+      background:#6f4e2e; border-radius:10px 10px 0 0;
+    }
+
+    .flagSquare{left:71%; bottom:30%; width:10%; height:22%}
+    .flagSquare .base{
+      position:absolute; left:10%; right:10%; bottom:0; height:12%;
+      background:#8f7a64; border-radius:10px;
+    }
+    .flagSquare .flag-pole.p1{left:18%; bottom:12%; height:60%}
+    .flagSquare .flag-pole.p2{left:46%; bottom:12%; height:78%}
+    .flagSquare .flag-pole.p3{right:18%; bottom:12%; height:54%}
+    .flagSquare .flag-cloth{width:24px; height:14px}
+
+    .radio{left:14%; bottom:44%; width:7%; height:24%}
+    .radio .mast{
+      position:absolute; left:48%; bottom:0; width:4px; height:100%;
+      background:#b9c0c7;
+      transform:translateX(-50%);
+      box-shadow:0 0 0 1px rgba(0,0,0,.12);
+    }
+    .radio .cross{
+      position:absolute; left:50%; width:54%; height:3px; background:#d5dae0; transform:translateX(-50%);
+      border-radius:999px;
+    }
+    .radio .c1{top:22%}.radio .c2{top:44%}.radio .c3{top:66%}
+    .radio .light.l1{left:38%; top:8%; width:18%; height:8%}
+    .radio .light.l2{left:38%; top:40%; width:14%; height:8%}
+
+    .radar{left:28%; bottom:44%; width:10%; height:18%}
+    .radar .base{
+      position:absolute; left:22%; right:22%; bottom:0; height:34%;
+      background:#b49a76; border-radius:8px; border:2px solid rgba(0,0,0,.14);
+    }
+    .radar .support{
+      position:absolute; left:46%; bottom:26%; width:8%; height:16%;
+      background:#8b7558; border-radius:4px;
+    }
+    .radar .dish{
+      position:absolute; left:18%; top:0; width:64%; height:46%;
+      border-radius:50%;
+      background:linear-gradient(180deg,#d5d9dc,#9ea9b2);
+      clip-path:ellipse(50% 34% at 50% 50%);
+      transform:rotate(-12deg);
+      box-shadow:0 0 0 2px rgba(0,0,0,.12);
+      animation:radarSweep 3.6s ease-in-out infinite;
+    }
+    .radar .dish::after{
+      content:"";
+      position:absolute; inset:18% 12%;
+      border-radius:50%;
+      border-top:2px solid rgba(19,138,75,.75);
+      transform:rotate(8deg);
+    }
+    @keyframes radarSweep{
+      0%,100%{transform:rotate(-18deg)}
+      50%{transform:rotate(12deg)}
+    }
+
+    .pvo{left:44%; bottom:43%; width:14%; height:16%}
+    .pvo .base{
+      position:absolute; left:10%; right:10%; bottom:0; height:26%;
+      background:#8b785f; border-radius:10px;
+    }
+    .pvo .launcher{
+      position:absolute; left:18%; bottom:20%; width:64%; height:18%;
+      background:#5e6366; border-radius:999px;
+      transform:rotate(-18deg);
+      transform-origin:left center;
+    }
+    .pvo .rocket{
+      position:absolute; top:-18%; width:18%; height:42%;
+      background:linear-gradient(180deg,#e5e7e8,#b2b8bc);
+      border-radius:999px;
+      box-shadow:0 0 0 1px rgba(0,0,0,.12);
+    }
+    .pvo .rocket::before{
+      content:"";
+      position:absolute; top:-18%; left:22%; width:56%; height:24%;
+      background:#cf3f37;
+      clip-path:polygon(50% 0,100% 100%,0 100%);
+    }
+    .pvo .r1{left:8%}.pvo .r2{left:40%}.pvo .r3{right:8%}
+
+    .airwing{left:61%; bottom:43%; width:17%; height:17%}
+    .airwing .hangar{
+      position:absolute; left:0; right:0; bottom:0; height:56%;
+      background:linear-gradient(180deg,#d6c7b2,#b2936f);
+      border:2px solid rgba(0,0,0,.14);
+      border-radius:14px 14px 8px 8px;
+    }
+    .airwing .door{
+      position:absolute; left:26%; right:26%; bottom:0; height:30%;
+      background:#5e4a34;
+      border-radius:16px 16px 0 0;
+    }
+    .airwing .runway{
+      position:absolute; left:6%; right:6%; bottom:-8%; height:10%;
+      background:#6b6762; border-radius:999px;
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.06);
+    }
+    .airwing .jet{
+      position:absolute; top:18%; width:22%; height:14%;
+      background:#ced4d9;
+      clip-path:polygon(0 50%,34% 40%,56% 0,64% 18%,100% 22%,70% 50%,100% 78%,64% 82%,56% 100%,34% 60%);
+      filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));
+    }
+    .airwing .j1{left:16%}
+    .airwing .j2{right:16%}
+
+    /* attack visuals */
+    .attack-jet{
+      position:absolute;
+      left:-22%;
+      top:16%;
+      width:126px;
+      height:46px;
+      z-index:28;
+      opacity:0;
+      pointer-events:none;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.45));
+    }
+    .attack-jet.show{
+      opacity:.95;
+      animation:jetFly 4.6s linear infinite;
+    }
+    .attack-jet .body{
+      position:absolute;
+      left:26%;
+      top:14px;
+      width:56px;
+      height:16px;
+      background:linear-gradient(180deg,#c9d0d5,#69727b);
+      clip-path:polygon(0 50%,20% 10%,70% 0,100% 50%,70% 100%,20% 90%);
+    }
+    .attack-jet .wing{
+      position:absolute;
+      top:8px;
+      width:44px;
+      height:28px;
+      background:linear-gradient(180deg,#b4bcc2,#6b747c);
+    }
+    .attack-jet .wing.left{
+      left:18px;
+      clip-path:polygon(0 100%,100% 20%,70% 100%);
+    }
+    .attack-jet .wing.right{
+      right:18px;
+      clip-path:polygon(0 20%,100% 100%,30% 100%);
+    }
+    .attack-jet .tail{
+      position:absolute;
+      left:18px;
+      top:8px;
+      width:18px;
+      height:18px;
+      background:linear-gradient(180deg,#b7bec4,#6f7880);
+      clip-path:polygon(0 100%,100% 0,100% 100%);
+    }
+    @keyframes jetFly{
+      from{transform:translateX(0) translateY(0)}
+      30%{transform:translateX(34vw) translateY(2px)}
+      60%{transform:translateX(70vw) translateY(-4px)}
+      to{transform:translateX(108vw) translateY(3px)}
+    }
+
+    .strike-layer{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      pointer-events:none;
+      z-index:26;
+      transition:opacity .45s ease;
+      background:
+        linear-gradient(180deg, rgba(120,14,8,0) 0%, rgba(120,14,8,.08) 54%, rgba(120,14,8,.22) 100%);
+    }
+    .city-scene.under-attack .strike-layer{opacity:.82}
+    .city-scene.invaded .strike-layer{opacity:1}
+
+    .smoke-haze{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 20% 28%, rgba(0,0,0,.24), transparent 22%),
+        radial-gradient(circle at 74% 22%, rgba(0,0,0,.28), transparent 26%),
+        linear-gradient(180deg, rgba(40,12,9,.05), rgba(40,12,9,.18));
+      mix-blend-mode:screen;
+      opacity:.88;
+    }
+
+    .flame{
+      position:absolute;
+      bottom:11%;
+      width:30px;
+      height:70px;
+      background:radial-gradient(circle at 50% 75%, rgba(255,240,180,.9), rgba(255,160,45,.85) 40%, rgba(206,44,20,.82) 72%, rgba(206,44,20,0) 74%);
+      border-radius:50% 50% 42% 42%;
+      filter:blur(.3px);
+      animation:flicker 1.1s ease-in-out infinite alternate;
+    }
+    .f1{left:18%; animation-delay:.1s}
+    .f2{left:32%; bottom:13%; height:84px; animation-delay:.35s}
+    .f3{left:52%; bottom:12%; height:92px; animation-delay:.2s}
+    .f4{right:20%; bottom:13%; height:82px; animation-delay:.5s}
+    .f5{right:35%; animation-delay:.18s}
+    @keyframes flicker{
+      from{transform:translateY(2px) scale(.95)}
+      to{transform:translateY(-4px) scale(1.07)}
+    }
+
+    .scene-particles{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:20;
+    }
+
+    .burst{
+      position:absolute;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:radial-gradient(circle,#fff9dd 0,#f3d77a 60%,rgba(243,215,122,0) 70%);
+      animation:burst 900ms ease forwards;
+      opacity:.9;
+    }
+    @keyframes burst{
+      to{
+        transform:translate(var(--dx), var(--dy)) scale(0);
+        opacity:0;
+      }
+    }
+
+    .missile-trail{
+      position:absolute;
+      width:4px;
+      height:90px;
+      border-radius:999px;
+      background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.9), rgba(255,190,120,.75));
+      transform-origin:center bottom;
+      opacity:0;
+      animation:missileLaunch .8s ease forwards;
+      box-shadow:0 0 12px rgba(255,215,120,.35);
+    }
+    @keyframes missileLaunch{
+      0%{opacity:0; transform:translateY(0) scaleY(.2)}
+      25%{opacity:1}
+      100%{opacity:0; transform:translateY(-120px) scaleY(1.15)}
+    }
+
+    .citizens{
+      position:absolute;
+      inset:0;
+      z-index:18;
+      pointer-events:none;
+    }
+
+    .citizen{
+      position:absolute;
+      width:18px;
+      height:40px;
+      opacity:0;
+      transition:opacity .35s ease;
+      filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));
+      transform-origin:center bottom;
+    }
+
+    .citizen.active{opacity:1}
+    .citizen .head{
+      position:absolute;
+      left:5px; top:0;
+      width:8px; height:8px; border-radius:50%;
+      background:#f1d49c;
+    }
+    .citizen .body{
+      position:absolute;
+      left:2px; top:8px;
+      width:14px; height:16px; border-radius:6px;
+      background:#3d7249;
+    }
+    .citizen .leg{
+      position:absolute;
+      bottom:0; width:3px; height:13px;
+      background:#493425;
+      border-radius:3px;
+      transform-origin:top center;
+      animation:legMove .28s infinite alternate ease-in-out;
+    }
+    .citizen .l1{left:5px}
+    .citizen .l2{right:5px; animation-delay:.14s}
+    .citizen .arm{
+      position:absolute;
+      top:10px; width:3px; height:10px;
+      background:#f1d49c;
+      border-radius:3px;
+      transform-origin:top center;
+      animation:armMove .28s infinite alternate ease-in-out;
+    }
+    .citizen .a1{left:0}
+    .citizen .a2{right:0; animation-delay:.14s}
+    @keyframes legMove{
+      from{transform:rotate(18deg)}
+      to{transform:rotate(-18deg)}
+    }
+    @keyframes armMove{
+      from{transform:rotate(-24deg)}
+      to{transform:rotate(24deg)}
+    }
+
+    .question-box{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:16px;
+      margin-bottom:14px;
+      width:100%;
+      min-width:0;
+    }
+
+    .question-number{
+      color:var(--gold2);
+      font-size:14px;
+      margin-bottom:10px;
+      font-weight:800;
+      line-height:1.4;
+    }
+
+    .question-text{
+      font-size:clamp(22px, 1.7vw, 30px);
+      line-height:1.34;
+      font-weight:800;
+      overflow-wrap:anywhere;
+    }
+
+    .quiz-sub{
+      color:var(--muted);
+      font-size:14px;
+      margin:4px 0 16px;
+      line-height:1.55;
+    }
+
+    .answers{
+      display:grid;
+      gap:10px;
+      width:100%;
+    }
+
+    .answer{
+      width:100%;
+      text-align:left;
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px 14px;
+      font-size:15px;
+      line-height:1.45;
+      min-width:0;
+      white-space:normal;
+    }
+
+    .answer:hover{
+      transform:translateY(-1px);
+      background:rgba(255,255,255,.08);
+    }
+
+    .answer.correct{
+      background:rgba(120,217,148,.15);
+      border-color:rgba(120,217,148,.45);
+      color:#effff0;
+    }
+
+    .answer.wrong{
+      background:rgba(255,136,119,.14);
+      border-color:rgba(255,136,119,.42);
+      color:#fff1ee;
+    }
+
+    .feedback{
+      min-height:96px;
+      margin-top:14px;
+      border-radius:16px;
+      padding:14px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .feedback.ok{
+      color:#effff0;
+      background:rgba(120,217,148,.12);
+      border-color:rgba(120,217,148,.28);
+    }
+
+    .feedback.bad{
+      color:#fff2ef;
+      background:rgba(255,136,119,.13);
+      border-color:rgba(255,136,119,.28);
+    }
+
+    .legend{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .journal{
+      margin-top:14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .journal-title{
+      font-size:14px;
+      font-weight:900;
+      color:var(--gold2);
+      margin-bottom:10px;
+      letter-spacing:.2px;
+    }
+
+    .journal-list{
+      display:grid;
+      gap:8px;
+      max-height:220px;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .journal-item{
+      font-size:13px;
+      line-height:1.5;
+      color:#e9f4e6;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+      border-radius:12px;
+      padding:9px 10px;
+    }
+
+    .journal-item.ok{border-color:rgba(120,217,148,.25); background:rgba(120,217,148,.08)}
+    .journal-item.bad{border-color:rgba(255,136,119,.25); background:rgba(255,136,119,.08)}
+    .journal-item.warn{border-color:rgba(216,184,93,.25); background:rgba(216,184,93,.08)}
+
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at center, rgba(20,45,58,.6), rgba(6,10,14,.92));
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:100;
+    }
+
+    .overlay.show{display:flex}
+
+    .modal{
+      width:min(760px, 100%);
+      padding:28px;
+      border-radius:28px;
+      background:linear-gradient(180deg, #173042, #0c1720);
+      border:1px solid rgba(216,184,93,.22);
+      box-shadow:0 30px 80px rgba(0,0,0,.5);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .modal::after{
+      content:"";
+      position:absolute;
+      width:280px;
+      height:280px;
+      right:-90px;
+      top:-90px;
+      background:radial-gradient(circle, rgba(216,184,93,.16), transparent 70%);
+      pointer-events:none;
+    }
+
+    .emblem{
+      width:114px;
+      height:114px;
+      margin:0 auto 18px;
+      border-radius:50%;
+      box-shadow:0 0 34px rgba(216,184,93,.24);
+      position:relative;
+    }
+
+    .emblem.flag{
+      background:radial-gradient(circle at 35% 35%, #f7f7f7 0%, #d8d8d8 22%, #111 23% 38%, #fff 39% 63%, #138a4b 64% 100%);
+    }
+    .emblem.flag::before{
+      content:"";
+      position:absolute;
+      left:14px; top:20px;
+      width:34px; height:74px;
+      background:#cf3f37;
+      clip-path:polygon(0 0,100% 50%,0 100%);
+      border-radius:4px;
+    }
+
+    .emblem.fire{
+      background:radial-gradient(circle at 35% 35%, #ffd4a9 0%, #ff8e5a 36%, #c9351f 68%, #61140d 100%);
+    }
+    .emblem.fire::before{
+      content:"";
+      position:absolute;
+      left:44px; top:18px;
+      width:26px; height:60px;
+      background:radial-gradient(circle at 50% 75%, #fff1b3 0%, #ffb75e 42%, #d5351a 72%, rgba(213,53,26,0) 74%);
+      border-radius:50% 50% 34% 34%;
+    }
+
+    .modal h3{
+      margin:0 0 10px;
+      font-size:34px;
+    }
+
+    .modal p{
+      margin:0 auto 18px;
+      color:var(--muted);
+      max-width:640px;
+      line-height:1.7;
+      font-size:16px;
+    }
+
+    .final-stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin:18px 0 20px;
+    }
+
+    .final-stat{
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:14px;
+    }
+
+    .final-stat b{
+      display:block;
+      font-size:24px;
+      margin-top:6px;
+    }
+
+    .toast{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      padding:14px 16px;
+      border-radius:16px;
+      background:rgba(11,24,16,.95);
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--text);
+      box-shadow:var(--shadow);
+      transform:translateY(20px);
+      opacity:0;
+      pointer-events:none;
+      transition:.35s ease;
+      z-index:120;
+      max-width:380px;
+      line-height:1.5;
+    }
+
+    .toast.show{
+      transform:translateY(0);
+      opacity:1;
+    }
+
+    .attack-jet.shot-down{
+      opacity:1 !important;
+      animation:jetShotDown 1.2s ease-in forwards !important;
+    }
+
+    @keyframes jetShotDown{
+      0%{transform:translateX(55vw) translateY(0) rotate(0deg); opacity:1}
+      100%{transform:translateX(68vw) translateY(180px) rotate(76deg); opacity:0}
+    }
+
+    .intercept-flash{
+      position:absolute;
+      left:68%;
+      top:20%;
+      width:24px;
+      height:24px;
+      border-radius:50%;
+      opacity:0;
+      z-index:31;
+      pointer-events:none;
+      background:radial-gradient(circle,#fff9d9 0,#ffd56a 38%, rgba(255,213,106,0) 72%);
+      box-shadow:0 0 22px rgba(255,213,106,.45);
+    }
+
+    .intercept-flash.show{
+      animation:interceptFlash 850ms ease forwards;
+    }
+
+    @keyframes interceptFlash{
+      0%{opacity:0; transform:scale(.2)}
+      25%{opacity:1; transform:scale(1.9)}
+      100%{opacity:0; transform:scale(4.6)}
+    }
+
+    .ground-blast{
+      position:absolute;
+      bottom:15%;
+      left:50%;
+      width:22px;
+      height:22px;
+      border-radius:50%;
+      opacity:0;
+      z-index:29;
+      pointer-events:none;
+      background:radial-gradient(circle,#fff1c4 0,#ff9d54 36%,#b52b19 68%, rgba(181,43,25,0) 72%);
+      box-shadow:0 0 24px rgba(255,120,60,.35);
+    }
+
+    .ground-blast.show{
+      animation:groundBlast 900ms ease forwards;
+    }
+
+    @keyframes groundBlast{
+      0%{opacity:0; transform:translate(-50%,0) scale(.2)}
+      25%{opacity:1; transform:translate(-50%,-16px) scale(2.4)}
+      100%{opacity:0; transform:translate(-50%,-36px) scale(5)}
+    }
+
+    .tank-raid{
+      position:absolute;
+      left:-46%;
+      bottom:9.6%;
+      width:52%;
+      height:14%;
+      z-index:27;
+      opacity:0;
+      pointer-events:none;
+      transform:translateX(0);
+    }
+
+    .tank-raid.show{
+      opacity:1;
+      animation:tankAdvance 5.6s linear forwards;
+    }
+
+    .tank-raid.repelled .tank-body,
+    .tank-raid.repelled .tank-turret,
+    .tank-raid.repelled .tank-barrel{
+      background:linear-gradient(180deg,#ff9d54,#8b2d1c);
+    }
+
+    @keyframes tankAdvance{
+      from{transform:translateX(0)}
+      to{transform:translateX(148%)}
+    }
+
+    .tank{
+      position:absolute;
+      bottom:0;
+      width:120px;
+      height:56px;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.38));
+    }
+
+    .tank.t1{left:2%}
+    .tank.t2{left:30%}
+    .tank.t3{left:58%}
+
+    .tank-track{
+      position:absolute;
+      left:4%;
+      right:4%;
+      bottom:0;
+      height:18px;
+      background:linear-gradient(180deg,#45484c,#23272b);
+      border-radius:999px;
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.04);
+    }
+
+    .tank-body{
+      position:absolute;
+      left:12%;
+      right:12%;
+      bottom:12px;
+      height:22px;
+      background:linear-gradient(180deg,#747b83,#4a5158);
+      border-radius:12px;
+    }
+
+    .tank-turret{
+      position:absolute;
+      left:35%;
+      bottom:25px;
+      width:34px;
+      height:16px;
+      background:linear-gradient(180deg,#828991,#5a6168);
+      border-radius:999px;
+    }
+
+    .tank-barrel{
+      position:absolute;
+      left:64px;
+      bottom:30px;
+      width:42px;
+      height:5px;
+      background:#6f757c;
+      border-radius:999px;
+      transform-origin:left center;
+    }
+
+    .tank-wheel{
+      position:absolute;
+      bottom:4px;
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:#23272b;
+      box-shadow:0 0 0 2px rgba(255,255,255,.03);
+    }
+
+    .tank-smoke{
+      position:absolute;
+      bottom:38px;
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:rgba(220,226,230,.18);
+      filter:blur(1px);
+      opacity:0;
+      animation:tankSmoke 2.4s ease-out infinite;
+    }
+
+    .tank-smoke.s1{left:24%}
+    .tank-smoke.s2{left:34%; animation-delay:1.1s}
+
+    @keyframes tankSmoke{
+      0%{opacity:0; transform:translateY(0) scale(.4)}
+      20%{opacity:.65}
+      100%{opacity:0; transform:translate(10px,-24px) scale(1.5)}
+    }
+
+    .city-scene.tank-attack{
+      animation:sceneShake .14s linear 12;
+    }
+
+    @keyframes sceneShake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(2px)}
+      50%{transform:translateX(-2px)}
+      75%{transform:translateX(1px)}
+      100%{transform:translateX(0)}
+    }
+
+    @media (max-width: 1240px){
+      .topbar{grid-template-columns:1fr}
+      .layout{grid-template-columns:1fr}
+      .quiz-card{position:static}
+      .question-text{font-size:clamp(20px, 2.8vw, 28px)}
+    }
+
+    @media (max-width: 940px){
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .city-scene{
+        height:clamp(390px, 64vw, 540px);
+        min-height:390px;
+      }
+      .final-stats{grid-template-columns:repeat(2,1fr)}
+      .progress{width:180px}
+      .question-text{font-size:20px}
+    }
+
+    @media (max-width: 640px){
+      .app{padding:12px}
+      .title-card,.city-card,.quiz-card{padding:14px}
+      .stats{gap:10px}
+      .stat-value{font-size:24px}
+      .stat-value.small{font-size:20px}
+      .question-text{font-size:18px}
+      .answer{font-size:14px; padding:13px 12px}
+      .city-scene{
+        min-height:340px;
+        height:clamp(340px, 72vw, 430px);
+      }
+      .final-stats{grid-template-columns:1fr}
+      .build-label{font-size:12px; bottom:-30px}
+      .feedback{min-height:84px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="card title-card">
+        <h1>🇵🇸 Палестина: город под небом конфликта</h1>
+        <p class="subtitle">
+          Отвечай на вопросы по теме «Государство Израиль и палестинская проблема в 1991–2017 годах»
+          и шаг за шагом развивай палестинский город: жильё, школы, больницу, административные объекты,
+          радар, ПВО и авиазвено. Верные ответы укрепляют население и оборону. Ошибки ослабляют ресурсы,
+          а время от времени в небе появляются боевые самолёты: если защита ещё слабая, удар может
+          повредить уже построенные объекты. Теперь иногда появляются и танковые рейды на окраины.
+          Здесь побеждает не скорость ради скорости, а точность и устойчивость.
+        </p>
+        <div class="controls">
+          <button class="btn" id="restartBtn">Новый раунд</button>
+          <button class="btn-ghost" id="resetProgressBtn">Сбросить сохранение</button>
+          <button class="btn-ghost" id="exportBtn">Скачать отчёт Word (.doc)</button>
+        </div>
+      </div>
+
+      <div class="card stats">
+        <div class="stat">
+          <div class="stat-label">📦 Ресурсы</div>
+          <div class="stat-value" id="foodValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">👥 Население</div>
+          <div class="stat-value" id="folkValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">🛡 Оборона</div>
+          <div class="stat-value" id="guardValue">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">🏗 Построено</div>
+          <div class="stat-value" id="builtValue">0/15</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">✅ Верно / ❌ Ошибки</div>
+          <div class="stat-value small" id="scoreValue">0 / 0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">⏳ До обострения</div>
+          <div class="stat-value small" id="timeValue">07:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card city-card">
+        <div class="city-head">
+          <h2>Город растёт</h2>
+          <div class="progress-wrap">
+            <span>Устойчивость автономии</span>
+            <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+            <span id="progressText">0%</span>
+            <span class="progress-hint" id="threatText">Обстановка напряжённая, но стабильная</span>
+          </div>
+        </div>
+
+        <div class="city-scene" id="cityScene">
+          <div class="sky-stars"></div>
+          <div class="sun"></div>
+          <div class="haze haze1"></div>
+          <div class="haze haze2"></div>
+          <div class="haze haze3"></div>
+          <div class="cloud cloud1"></div>
+          <div class="cloud cloud2"></div>
+
+          <div class="hill hill1"></div>
+          <div class="hill hill2"></div>
+          <div class="road"></div>
+
+          <div class="olive left">
+            <div class="trunk"></div>
+            <div class="crown"></div>
+          </div>
+          <div class="olive right">
+            <div class="trunk"></div>
+            <div class="crown"></div>
+          </div>
+
+          <div class="attack-jet" id="attackJet">
+            <div class="wing left"></div>
+            <div class="wing right"></div>
+            <div class="tail"></div>
+            <div class="body"></div>
+          </div>
+
+          <div class="intercept-flash" id="interceptFlash"></div>
+          <div class="ground-blast" id="groundBlast"></div>
+
+          <div class="tank-raid" id="tankRaid">
+            <div class="tank t1">
+              <div class="tank-smoke s1"></div><div class="tank-smoke s2"></div>
+              <div class="tank-turret"></div>
+              <div class="tank-barrel"></div>
+              <div class="tank-body"></div>
+              <div class="tank-track"></div>
+              <div class="tank-wheel" style="left:18%"></div>
+              <div class="tank-wheel" style="left:34%"></div>
+              <div class="tank-wheel" style="left:50%"></div>
+              <div class="tank-wheel" style="left:66%"></div>
+            </div>
+
+            <div class="tank t2">
+              <div class="tank-smoke s1"></div><div class="tank-smoke s2"></div>
+              <div class="tank-turret"></div>
+              <div class="tank-barrel"></div>
+              <div class="tank-body"></div>
+              <div class="tank-track"></div>
+              <div class="tank-wheel" style="left:18%"></div>
+              <div class="tank-wheel" style="left:34%"></div>
+              <div class="tank-wheel" style="left:50%"></div>
+              <div class="tank-wheel" style="left:66%"></div>
+            </div>
+
+            <div class="tank t3">
+              <div class="tank-smoke s1"></div><div class="tank-smoke s2"></div>
+              <div class="tank-turret"></div>
+              <div class="tank-barrel"></div>
+              <div class="tank-body"></div>
+              <div class="tank-track"></div>
+              <div class="tank-wheel" style="left:18%"></div>
+              <div class="tank-wheel" style="left:34%"></div>
+              <div class="tank-wheel" style="left:50%"></div>
+              <div class="tank-wheel" style="left:66%"></div>
+            </div>
+          </div>
+
+          <div class="building front quarter1" id="quarter1">
+            <div class="house h1"></div><div class="house h2"></div><div class="house h3"></div>
+            <div class="roof r1"></div><div class="roof r2"></div><div class="roof r3"></div>
+            <div class="window w1"></div><div class="window w2"></div><div class="window w3"></div>
+            <div class="spark" style="left:42px; top:8px;"></div>
+            <div class="build-label">Первый жилой квартал</div>
+          </div>
+
+          <div class="building front quarter2" id="quarter2">
+            <div class="tower t1"></div><div class="tower t2"></div><div class="tower t3"></div>
+            <div class="window w1"></div><div class="window w2"></div><div class="window w3"></div>
+            <div class="flag-pole"><div class="flag-cloth"></div></div>
+            <div class="spark" style="left:52px; top:6px;"></div>
+            <div class="build-label">Многоквартирные дома</div>
+          </div>
+
+          <div class="building front grove" id="grove">
+            <div class="tree t1"><div class="crown"></div><div class="trunk"></div></div>
+            <div class="tree t2"><div class="crown"></div><div class="trunk"></div></div>
+            <div class="tree t3"><div class="crown"></div><div class="trunk"></div></div>
+            <div class="spark" style="left:34px; top:2px;"></div>
+            <div class="build-label">Оливковый сад</div>
+          </div>
+
+          <div class="building back cistern" id="cistern">
+            <div class="legs"></div>
+            <div class="tank"></div>
+            <div class="light"></div>
+            <div class="spark" style="left:20px; top:2px;"></div>
+            <div class="build-label">Водонапорная башня</div>
+          </div>
+
+          <div class="building front school" id="school">
+            <div class="flag-pole"><div class="flag-cloth"></div></div>
+            <div class="roof"></div>
+            <div class="base"></div>
+            <div class="door"></div>
+            <div class="window w1"></div><div class="window w2"></div>
+            <div class="spark" style="left:46px; top:6px;"></div>
+            <div class="build-label">Школа</div>
+          </div>
+
+          <div class="building front clinic" id="clinic">
+            <div class="roof"></div>
+            <div class="base"></div>
+            <div class="door"></div>
+            <div class="sign"></div>
+            <div class="spark" style="left:34px; top:6px;"></div>
+            <div class="build-label">Больница</div>
+          </div>
+
+          <div class="building back market" id="market">
+            <div class="stall s1"></div><div class="stall s2"></div><div class="stall s3"></div>
+            <div class="awning a1"></div><div class="awning a2"></div><div class="awning a3"></div>
+            <div class="spark" style="left:54px; top:6px;"></div>
+            <div class="build-label">Рынок</div>
+          </div>
+
+          <div class="building back workshop" id="workshop">
+            <div class="roof"></div>
+            <div class="base"></div>
+            <div class="chimney"></div>
+            <div class="window w1"></div><div class="window w2"></div>
+            <span class="smoke s1"></span><span class="smoke s2"></span><span class="smoke s3"></span>
+            <div class="spark" style="left:44px; top:6px;"></div>
+            <div class="build-label">Мастерская</div>
+          </div>
+
+          <div class="building back solar" id="solar">
+            <div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div>
+            <div class="light l1"></div><div class="light l2"></div><div class="light l3"></div>
+            <div class="spark" style="left:46px; top:2px;"></div>
+            <div class="build-label">Солнечная станция</div>
+          </div>
+
+          <div class="building hero admin" id="admin">
+            <div class="roof"></div>
+            <div class="base"></div>
+            <div class="pillar p1"></div><div class="pillar p2"></div><div class="pillar p3"></div><div class="pillar p4"></div>
+            <div class="door"></div>
+            <div class="spark" style="left:54px; top:6px;"></div>
+            <div class="build-label">Администрация</div>
+          </div>
+
+          <div class="building hero flagSquare" id="flagSquare">
+            <div class="base"></div>
+            <div class="flag-pole p1"><div class="flag-cloth"></div></div>
+            <div class="flag-pole p2"><div class="flag-cloth"></div></div>
+            <div class="flag-pole p3"><div class="flag-cloth"></div></div>
+            <div class="spark" style="left:36px; top:4px;"></div>
+            <div class="build-label">Площадь флагов</div>
+          </div>
+
+          <div class="building hero radio" id="radio">
+            <div class="mast"></div>
+            <div class="cross c1"></div><div class="cross c2"></div><div class="cross c3"></div>
+            <div class="light l1"></div><div class="light l2"></div>
+            <div class="spark" style="left:20px; top:6px;"></div>
+            <div class="build-label">Радиомачта</div>
+          </div>
+
+          <div class="building hero radar" id="radar">
+            <div class="base"></div>
+            <div class="support"></div>
+            <div class="dish"></div>
+            <div class="spark" style="left:40px; top:8px;"></div>
+            <div class="build-label">Радар</div>
+          </div>
+
+          <div class="building fort pvo" id="pvo">
+            <div class="base"></div>
+            <div class="launcher">
+              <div class="rocket r1"></div>
+              <div class="rocket r2"></div>
+              <div class="rocket r3"></div>
+            </div>
+            <div class="spark" style="left:66px; top:8px;"></div>
+            <div class="build-label">ПВО</div>
+          </div>
+
+          <div class="building fort airwing" id="airwing">
+            <div class="hangar"></div>
+            <div class="door"></div>
+            <div class="runway"></div>
+            <div class="jet j1"></div><div class="jet j2"></div>
+            <div class="spark" style="left:70px; top:8px;"></div>
+            <div class="build-label">Авиазвено</div>
+          </div>
+
+          <div class="citizens" id="citizens">
+            <div class="citizen" id="cit1">
+              <div class="head"></div><div class="body"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+            <div class="citizen" id="cit2">
+              <div class="head"></div><div class="body" style="background:#775b37"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+            <div class="citizen" id="cit3">
+              <div class="head"></div><div class="body" style="background:#3f6e42"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+            <div class="citizen" id="cit4">
+              <div class="head"></div><div class="body" style="background:#6f4c30"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+            <div class="citizen" id="cit5">
+              <div class="head"></div><div class="body" style="background:#486d79"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+            <div class="citizen" id="cit6">
+              <div class="head"></div><div class="body" style="background:#87553f"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div>
+            </div>
+          </div>
+
+          <div class="scene-particles" id="sceneParticles"></div>
+
+          <div class="strike-layer" id="strikeLayer">
+            <div class="smoke-haze"></div>
+            <div class="flame f1"></div><div class="flame f2"></div><div class="flame f3"></div><div class="flame f4"></div><div class="flame f5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="question-box">
+          <div class="question-number" id="questionNumber">Вопрос 1 из 20</div>
+          <div class="question-text" id="questionText">Загрузка вопроса...</div>
+        </div>
+
+        <div class="answers" id="answersBox"></div>
+
+        <div class="feedback" id="feedbackBox">
+          Выбери ответ и начинай укреплять город.
+        </div>
+
+        <div class="legend">
+          За верный ответ открывается новый объект или восстанавливается разрушенный. За ошибку уменьшаются ресурсы,
+          население и оборона. Если время истечёт, ошибок окажется слишком много или удары пробьют защиту,
+          раунд будет проигран.
+        </div>
+
+        <div class="journal">
+          <div class="journal-title">Лента событий</div>
+          <div class="journal-list" id="journalList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="winOverlay">
+    <div class="modal">
+      <div class="emblem flag"></div>
+      <h3>Город устоял</h3>
+      <p id="winText">
+        Ты собрал устойчивую инфраструктуру, усилил оборону и сумел довести город до более устойчивого состояния.
+      </p>
+
+      <div class="final-stats">
+        <div class="final-stat">📦 Ресурсы <b id="finalFood">0</b></div>
+        <div class="final-stat">👥 Население <b id="finalFolk">0</b></div>
+        <div class="final-stat">🛡 Оборона <b id="finalGuard">0</b></div>
+        <div class="final-stat">✅ Верно <b id="finalCorrect">0</b></div>
+      </div>
+
+      <div class="controls" style="justify-content:center">
+        <button class="btn" id="playAgainBtn">Сыграть снова</button>
+        <button class="btn-ghost" id="exportWinBtn">Скачать Word (.doc)</button>
+        <button class="btn-ghost" id="closeWinBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="loseOverlay">
+    <div class="modal">
+      <div class="emblem fire"></div>
+      <h3>Город не выдержал</h3>
+      <p id="loseText">
+        Защита оказалась слабее кризиса. Нужна новая попытка: точнее отвечать, быстрее строить и раньше выводить ПВО.
+      </p>
+
+      <div class="final-stats">
+        <div class="final-stat">📦 Ресурсы <b id="loseFood">0</b></div>
+        <div class="final-stat">👥 Население <b id="loseFolk">0</b></div>
+        <div class="final-stat">🛡 Оборона <b id="loseGuard">0</b></div>
+        <div class="final-stat">❌ Ошибки <b id="loseWrong">0</b></div>
+      </div>
+
+      <div class="controls" style="justify-content:center">
+        <button class="btn" id="tryAgainBtn">Попробовать снова</button>
+        <button class="btn-ghost" id="exportLoseBtn">Скачать Word (.doc)</button>
+        <button class="btn-ghost" id="closeLoseBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "palestine-city-quiz-v2";
+    const ROUND_TIME_SEC = 420;
+    const QUESTIONS_PER_ROUND = 20;
+    const MIN_CORRECT_TO_WIN = 12;
+    const MAX_WRONG_BEFORE_COLLAPSE = 8;
+    const TANK_RAIDS_PER_ROUND = 2;
+
+    const questionBank = [
+      { id:"q1", q:"Почему тема Израиля и палестинской проблемы считается особенно важной?", answers:["Потому что конфликт остаётся одной из сложнейших международных проблем","Потому что конфликт полностью завершён","Потому что он касается только Европы","Потому что он не влияет на Ближний Восток"], correct:0 },
+      { id:"q2", q:"Какое решение по Палестине было принято ООН в 1947 году?", answers:["О разделе территории Палестины","О создании единой империи","О передаче Палестины Турции","О ликвидации всех границ"], correct:0 },
+      { id:"q3", q:"Какие два государства предполагалось создать по плану раздела?", answers:["Израиль и Египет","Еврейский Израиль и арабская Палестина","Израиль и Иордания","Палестину и Ливан"], correct:1 },
+      { id:"q4", q:"Как в материале характеризуется Израиль?", answers:["Как национальное государство еврейского народа","Как колония Великобритании","Как арабская федерация","Как нейтральная зона ООН"], correct:0 },
+      { id:"q5", q:"Как называется закон, по которому каждый еврей имеет право переселиться в Израиль и получить гражданство?", answers:["Закон о мире","Закон о возвращении","Основной закон о торговле","Военный кодекс"], correct:1 },
+      { id:"q6", q:"К какому последствию привёл закон о возвращении?", answers:["К сокращению населения","К быстрому росту населения","К ликвидации промышленности","К отмене выборов"], correct:1 },
+      { id:"q7", q:"Какой комплекс сформировался в Израиле за десятилетия развития?", answers:["Военно-промышленный комплекс","Аграрно-феодальный комплекс","Колониальный комплекс","Только банковский сектор"], correct:0 },
+      { id:"q8", q:"Каким отраслям способствовал этот комплекс?", answers:["Только сельскому хозяйству","Промышленности, машиностроению и электронике","Только туризму","Только спорту"], correct:1 },
+      { id:"q9", q:"Когда, по тексту, начался особенно быстрый экономический рост Израиля?", answers:["После 1990 года","После 1947 года","После 2017 года","После 1967 года"], correct:0 },
+      { id:"q10", q:"Около скольких людей из бывшего СССР переселились в Израиль после 1990 года?", answers:["Около 60 тысяч","Около 600 тысяч","Около 6 миллионов","Около 100 тысяч"], correct:1 },
+      { id:"q11", q:"Что помогло развивать переселение в Израиль из бывшего СССР?", answers:["Только армию","Строительство, промышленность и науку","Только сельское хозяйство","Только морскую торговлю"], correct:1 },
+      { id:"q12", q:"От чего, по материалу, во многом зависит экономика Израиля?", answers:["От внешней финансовой помощи","Только от нефти","Только от внутреннего рынка","От золотовалютного стандарта"], correct:0 },
+      { id:"q13", q:"Какое государство ежегодно оказывает Израилю значительную экономическую поддержку?", answers:["Франция","Россия","США","Китай"], correct:2 },
+      { id:"q14", q:"После какого события возникла палестинская проблема?", answers:["После раздела Палестины","После распада СССР","После создания Лиги Наций","После войны в Персидском заливе"], correct:0 },
+      { id:"q15", q:"Кто выступил против создания Израиля?", answers:["Арабские государства","Только США","Только Великобритания","Страны Латинской Америки"], correct:0 },
+      { id:"q16", q:"За что начали борьбу палестинцы?", answers:["За создание собственного государства","За вхождение в НАТО","За восстановление Османской империи","За отмену выборов"], correct:0 },
+      { id:"q17", q:"Какая организация, по материалу, была создана для руководства этой борьбой?", answers:["ООП","НАТО","ЕАСТ","СЭВ"], correct:0 },
+      { id:"q18", q:"Кто возглавил палестинское движение в тексте?", answers:["Махмуд Аббас","Ясир Арафат","Саддам Хусейн","Башар Асад"], correct:1 },
+      { id:"q19", q:"В каком городе в 1991 году прошла международная конференция по Ближнему Востоку?", answers:["Осло","Вашингтон","Мадрид","Каир"], correct:2 },
+      { id:"q20", q:"В каком норвежском городе позднее начались переговоры между Израилем и ФАТХ?", answers:["Осло","Берген","Стокгольм","Хельсинки"], correct:0 },
+      { id:"q21", q:"Где в 1993 году было подписано соглашение о создании Палестинской автономии?", answers:["В Париже","В Вашингтоне","В Аммане","В Стамбуле"], correct:1 },
+      { id:"q22", q:"О создании чего говорилось в соглашении 1993 года?", answers:["Единого арабского союза","Палестинской автономии","Нового военного блока","Еврейско-арабской монархии"], correct:1 },
+      { id:"q23", q:"Какой орган позже был избран у палестинцев?", answers:["Сенат Израиля","Законодательный совет Палестины","Совет Европы","Кнессет"], correct:1 },
+      { id:"q24", q:"Кто возглавил Законодательный совет Палестины по материалу?", answers:["Шимон Перес","Ясир Арафат","Биньямин Нетаньяху","Хосни Мубарак"], correct:1 },
+      { id:"q25", q:"Какой вывод делается в конце материала о палестинской проблеме?", answers:["Проблема окончательно решена","Проблема остаётся нерешённой","Конфликт больше не обсуждается","Палестинский вопрос исчез"], correct:1 },
+      { id:"q26", q:"Что, несмотря на трудности, продолжается?", answers:["Международные переговоры","Полный отказ от дипломатии","Только военные операции","Отмена автономии"], correct:0 },
+      { id:"q27", q:"Что поддерживают многие страны мира?", answers:["Создание независимого палестинского государства","Раздел Европы","Отказ от переговоров","Запрет международных организаций"], correct:0 },
+      { id:"q28", q:"На что, согласно тексту, конфликт между Израилем и палестинцами сильно влияет?", answers:["Только на Южную Америку","На ситуацию на Ближнем Востоке","Только на Африку","Только на Арктику"], correct:1 },
+
+      { id:"q29", q:"Какая международная организация чаще всего выступает площадкой для обсуждения прекращения огня и гуманитарного доступа?", answers:["ООН","ОПЕК","МОК","АСЕАН"], correct:0 },
+      { id:"q30", q:"Как называется агентство ООН, которое помогает палестинским беженцам?", answers:["UNESCO","UNRWA","UNICEF","МАГАТЭ"], correct:1 },
+      { id:"q31", q:"Что международные гуманитарные структуры называют срочной задачей для гражданского населения Газы?", answers:["Ускорение туризма","Доступ к продовольствию, воде и медпомощи","Расширение фондового рынка","Проведение спортивных игр"], correct:1 },
+      { id:"q32", q:"Какая формула урегулирования часто упоминается в дипломатических заявлениях?", answers:["Союз трёх государств","Двухгосударственное решение","Ликвидация всех границ","Передача региона под управление НАТО"], correct:1 },
+      { id:"q33", q:"Что часто упоминается в международных призывах наряду с прекращением огня?", answers:["Рост налогов","Освобождение заложников","Отмена выборов","Запрет образования"], correct:1 },
+      { id:"q34", q:"Какой город имеет особое политическое и религиозное значение для обеих сторон?", answers:["Тель-Авив","Хайфа","Иерусалим","Назарет"], correct:2 },
+      { id:"q35", q:"К какому региону относятся Израиль и Палестина?", answers:["Балканы","Ближний Восток","Скандинавия","Южная Азия"], correct:1 },
+      { id:"q36", q:"Зачем в новостях и документах часто говорят о гуманитарных коридорах?", answers:["Для вывоза нефти","Для доставки помощи гражданским","Для спортивных соревнований","Для туристических маршрутов"], correct:1 },
+      { id:"q37", q:"Что особенно осложняет положение мирных жителей кроме самих боёв?", answers:["Избыток электроэнергии","Разрушение инфраструктуры и перебои с помощью","Слишком быстрый рост населения Европы","Недостаток футбольных стадионов"], correct:1 },
+      { id:"q38", q:"Какой путь к долгому миру часто называют международные посредники?", answers:["Только силовое решение","Переговоры и политическое урегулирование","Полный отказ от дипломатии","Закрытие всех границ навсегда"], correct:1 }
+    ];
+
+    const stages = [
+      { id:"quarter1",   label:"Первый жилой квартал", food:6,  folk:3, guard:0 },
+      { id:"quarter2",   label:"Многоквартирные дома", food:7,  folk:4, guard:0 },
+      { id:"grove",      label:"Оливковый сад",        food:8,  folk:2, guard:0 },
+      { id:"cistern",    label:"Водонапорная башня",   food:6,  folk:2, guard:1 },
+      { id:"school",     label:"Школа",                food:5,  folk:3, guard:1 },
+      { id:"clinic",     label:"Больница",             food:4,  folk:3, guard:2 },
+      { id:"market",     label:"Рынок",                food:8,  folk:2, guard:1 },
+      { id:"workshop",   label:"Мастерская",           food:6,  folk:2, guard:2 },
+      { id:"solar",      label:"Солнечная станция",    food:5,  folk:1, guard:2 },
+      { id:"admin",      label:"Администрация",        food:4,  folk:2, guard:3 },
+      { id:"flagSquare", label:"Площадь флагов",       food:3,  folk:2, guard:3 },
+      { id:"radio",      label:"Радиомачта",           food:3,  folk:1, guard:3 },
+      { id:"radar",      label:"Радар",                food:3,  folk:1, guard:5 },
+      { id:"pvo",        label:"ПВО",                  food:2,  folk:1, guard:6 },
+      { id:"airwing",    label:"Авиазвено",            food:2,  folk:1, guard:7 }
+    ];
+
+    const stageFlavor = {
+      quarter1:"На окраине вырос первый жилой квартал — у города появился настоящий человеческий ритм, а не только тревожное ожидание.",
+      quarter2:"Новые дома добавили плотности и света: населения стало больше, а улицы перестали быть пустыми.",
+      grove:"Оливковый сад дал не только урожай, но и ощущение, что жизнь всё ещё способна расти рядом с линией конфликта.",
+      cistern:"Водонапорная башня сняла одну из самых опасных уязвимостей: город без воды держится недолго.",
+      school:"Школа стала знаком того, что будущее здесь всё ещё планируют, а не просто пережидают.",
+      clinic:"Больница усилила устойчивость города: теперь удар по людям не означает немедленный хаос.",
+      market:"Рынок оживил обмен и снабжение — а это значит, что город снова начал дышать экономически.",
+      workshop:"Мастерская добавила городу ремонт, производство и способность быстрее восстанавливаться.",
+      solar:"Солнечная станция дала энергию и уменьшила зависимость от перебоев.",
+      admin:"Администрация связала ресурсы, людей и решения в более управляемую систему.",
+      flagSquare:"Площадь флагов стала символом политической воли и общей собранности.",
+      radio:"Радиомачта укрепила связь: в кризис информация почти так же важна, как вода и хлеб.",
+      radar:"Радар начал раньше видеть угрозы в небе — а раннее обнаружение часто спасает целые кварталы.",
+      pvo:"ПВО вывело оборону на новый уровень: теперь авиаудар уже не кажется безнаказанным.",
+      airwing:"Авиазвено завершило контур безопасности: в небе у города наконец появился собственный ответ."
+    };
+
+    const successFlavor = [
+      "Верно. Город получил время и силы для следующего шага.",
+      "Точно. Инфраструктура стала крепче, а паники — меньше.",
+      "Правильный ответ сработал как редкий спокойный день: строители успели больше обычного.",
+      "Верно. Даже в конфликте устойчивость строится по кирпичу и по одному точному решению."
+    ];
+
+    const wrongFlavor = [
+      "Ошибка ударила по снабжению: ресурсы ушли на срочные нужды, а настроение в кварталах заметно потяжелело.",
+      "Неверный ответ замедлил развитие: оборона отвлеклась, а часть запасов пришлось срочно перераспределять.",
+      "Просчёт оказался дорогим: время ушло, люди нервничают, а небо стало казаться ниже.",
+      "Ошибка ослабила город. Когда вокруг и так нестабильно, даже маленькая потеря ощущается громче."
+    ];
+
+    const airstrikeFlavor = [
+      "В небе появились истребители, и тревога мгновенно накрыла город.",
+      "На город вышла новая воздушная угроза: пришлось срочно поднимать защиту.",
+      "С воздуха пришёл удар — именно тот момент, когда слабая оборона быстро становится проблемой.",
+      "Резкое обострение в небе: решение теперь зависит от того, успел ли город подготовить защиту."
+    ];
+
+    const tankFlavor = [
+      "На подступах замечена бронетехника — удар грозит уже не только с воздуха.",
+      "Танковый рейд пошёл по окраинам: теперь под угрозой внешние кварталы и инфраструктура.",
+      "В городе новая беда: бронетехника давит там, где не хватает прочного сухопутного контура."
+    ];
+
+    const citizenDefs = [
+      { id:"cit1", threshold:3,  duration:9000,  offset:0,    path:[{x:18,y:85},{x:24,y:83},{x:32,y:80},{x:39,y:76}] },
+      { id:"cit2", threshold:5,  duration:10400, offset:900,  path:[{x:28,y:84},{x:34,y:82},{x:40,y:79},{x:46,y:76}] },
+      { id:"cit3", threshold:7,  duration:9800,  offset:1800, path:[{x:40,y:82},{x:46,y:80},{x:52,y:79},{x:58,y:76}] },
+      { id:"cit4", threshold:9,  duration:11000, offset:2500, path:[{x:60,y:83},{x:55,y:80},{x:50,y:78},{x:45,y:76}] },
+      { id:"cit5", threshold:11, duration:12000, offset:3200, path:[{x:72,y:84},{x:66,y:82},{x:59,y:79},{x:52,y:76}] },
+      { id:"cit6", threshold:13, duration:9300,  offset:4100, path:[{x:80,y:84},{x:72,y:81},{x:64,y:79},{x:57,y:76}] }
+    ];
+
+    const state = {
+      current: 0,
+      food: 18,
+      folk: 8,
+      guard: 0,
+      built: 0,
+      answered: false,
+      finished: false,
+      failed: false,
+      correctCount: 0,
+      wrongCount: 0,
+      remainingTime: ROUND_TIME_SEC,
+      roundIds: [],
+      ambushQuestion: null,
+      ambushResolved: false,
+      jetSeen: false,
+      jetKills: 0,
+      tankHits: 0,
+      tankRaidQuestions: [],
+      tankRaidDone: [],
+      log: [],
+      endReason: "",
+      stageStatus: Array(stages.length).fill("hidden")
+    };
+
+    let roundQuestions = [];
+    let timer = null;
+    let attackTimeout = null;
+
+    const el = {
+      foodValue: document.getElementById("foodValue"),
+      folkValue: document.getElementById("folkValue"),
+      guardValue: document.getElementById("guardValue"),
+      builtValue: document.getElementById("builtValue"),
+      scoreValue: document.getElementById("scoreValue"),
+      timeValue: document.getElementById("timeValue"),
+      progressBar: document.getElementById("progressBar"),
+      progressText: document.getElementById("progressText"),
+      threatText: document.getElementById("threatText"),
+      questionNumber: document.getElementById("questionNumber"),
+      questionText: document.getElementById("questionText"),
+      answersBox: document.getElementById("answersBox"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      winOverlay: document.getElementById("winOverlay"),
+      loseOverlay: document.getElementById("loseOverlay"),
+      finalFood: document.getElementById("finalFood"),
+      finalFolk: document.getElementById("finalFolk"),
+      finalGuard: document.getElementById("finalGuard"),
+      finalCorrect: document.getElementById("finalCorrect"),
+      loseFood: document.getElementById("loseFood"),
+      loseFolk: document.getElementById("loseFolk"),
+      loseGuard: document.getElementById("loseGuard"),
+      loseWrong: document.getElementById("loseWrong"),
+      loseText: document.getElementById("loseText"),
+      winText: document.getElementById("winText"),
+      journalList: document.getElementById("journalList"),
+      toast: document.getElementById("toast"),
+      restartBtn: document.getElementById("restartBtn"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      exportWinBtn: document.getElementById("exportWinBtn"),
+      exportLoseBtn: document.getElementById("exportLoseBtn"),
+      playAgainBtn: document.getElementById("playAgainBtn"),
+      closeWinBtn: document.getElementById("closeWinBtn"),
+      tryAgainBtn: document.getElementById("tryAgainBtn"),
+      closeLoseBtn: document.getElementById("closeLoseBtn"),
+      cityScene: document.getElementById("cityScene"),
+      sceneParticles: document.getElementById("sceneParticles"),
+      attackJet: document.getElementById("attackJet"),
+      interceptFlash: document.getElementById("interceptFlash"),
+      groundBlast: document.getElementById("groundBlast"),
+      tankRaid: document.getElementById("tankRaid")
+    };
+
+    const citizenEls = citizenDefs.map(def => ({ ...def, el: document.getElementById(def.id) }));
+    const bankMap = new Map(questionBank.map(q => [q.id, q]));
+
+    function randomPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function countBuilt() {
+      return state.stageStatus.filter(v => v === "built").length;
+    }
+
+    function hasStage(id) {
+      const idx = stages.findIndex(s => s.id === id);
+      return idx >= 0 && state.stageStatus[idx] === "built";
+    }
+
+    function getAirDefenseScore() {
+      let score = state.guard;
+      if (hasStage("radio")) score += 1;
+      if (hasStage("radar")) score += 4;
+      if (hasStage("pvo")) score += 7;
+      if (hasStage("airwing")) score += 6;
+      return score;
+    }
+
+    function getGroundDefenseScore() {
+      let score = state.guard;
+      if (hasStage("admin")) score += 2;
+      if (hasStage("radio")) score += 1;
+      if (hasStage("workshop")) score += 1;
+      if (hasStage("airwing")) score += 4;
+      if (hasStage("quarter2")) score += 1;
+      return score;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function clearState() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function ensureStageState() {
+      if (!Array.isArray(state.stageStatus) || state.stageStatus.length !== stages.length) {
+        state.stageStatus = Array(stages.length).fill("hidden");
+      }
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        Object.assign(state, data);
+      } catch (e) {
+        console.warn("Не удалось загрузить сохранение:", e);
+      }
+      if (!Array.isArray(state.log)) state.log = [];
+      if (!Array.isArray(state.roundIds)) state.roundIds = [];
+      if (!Array.isArray(state.tankRaidQuestions)) state.tankRaidQuestions = [];
+      if (!Array.isArray(state.tankRaidDone)) state.tankRaidDone = [];
+      if (typeof state.ambushResolved !== "boolean") state.ambushResolved = false;
+      if (typeof state.jetSeen !== "boolean") state.jetSeen = false;
+      if (typeof state.endReason !== "string") state.endReason = "";
+      if (typeof state.jetKills !== "number") state.jetKills = 0;
+      if (typeof state.tankHits !== "number") state.tankHits = 0;
+      ensureStageState();
+      state.built = countBuilt();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareRound() {
+      roundQuestions = shuffle(questionBank).slice(0, QUESTIONS_PER_ROUND);
+      state.roundIds = roundQuestions.map(q => q.id);
+      state.ambushQuestion = Math.random() < 0.7 ? randInt(5, 14) : null;
+      state.ambushResolved = false;
+      state.jetSeen = false;
+      state.jetKills = 0;
+      state.tankHits = 0;
+      state.tankRaidQuestions = shuffle([7, 9, 11, 13, 15, 17, 18]).slice(0, TANK_RAIDS_PER_ROUND).sort((a,b)=>a-b);
+      state.tankRaidDone = [];
+      state.log = [];
+      state.endReason = "";
+    }
+
+    function restoreRoundFromState() {
+      if (!Array.isArray(state.roundIds) || state.roundIds.length !== QUESTIONS_PER_ROUND) {
+        prepareRound();
+        return;
+      }
+      roundQuestions = state.roundIds.map(id => bankMap.get(id)).filter(Boolean);
+      if (roundQuestions.length !== QUESTIONS_PER_ROUND) prepareRound();
+      if (typeof state.ambushQuestion !== "number" && state.ambushQuestion !== null) {
+        state.ambushQuestion = null;
+      }
+      if (!Array.isArray(state.tankRaidQuestions) || !state.tankRaidQuestions.length) {
+        state.tankRaidQuestions = shuffle([7, 9, 11, 13, 15, 17, 18]).slice(0, TANK_RAIDS_PER_ROUND).sort((a,b)=>a-b);
+      }
+      if (!Array.isArray(state.tankRaidDone)) state.tankRaidDone = [];
+    }
+
+    function formatTime(sec) {
+      const safe = Math.max(0, sec);
+      const m = String(Math.floor(safe / 60)).padStart(2, "0");
+      const s = String(safe % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getElapsedLabel() {
+      const elapsed = ROUND_TIME_SEC - state.remainingTime;
+      return formatTime(elapsed);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(text) {
+      el.toast.textContent = text;
+      el.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        el.toast.classList.remove("show");
+      }, 2600);
+    }
+
+    function playTone(type = "ok") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        function beep(freq, start, duration, gainValue) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + duration);
+        }
+
+        if (type === "build") {
+          beep(420, now, 0.14, 0.05);
+          beep(560, now + 0.10, 0.16, 0.05);
+          beep(760, now + 0.20, 0.24, 0.045);
+        } else if (type === "bad") {
+          beep(220, now, 0.18, 0.05);
+          beep(165, now + 0.12, 0.22, 0.05);
+        } else if (type === "strike") {
+          beep(360, now, 0.12, 0.05);
+          beep(310, now + 0.10, 0.12, 0.05);
+          beep(260, now + 0.20, 0.16, 0.05);
+        } else if (type === "intercept") {
+          beep(620, now, 0.12, 0.05);
+          beep(760, now + 0.10, 0.14, 0.05);
+          beep(980, now + 0.18, 0.18, 0.04);
+        } else if (type === "lose") {
+          beep(260, now, 0.18, 0.045);
+          beep(220, now + 0.18, 0.22, 0.045);
+          beep(180, now + 0.36, 0.28, 0.04);
+        } else if (type === "win") {
+          beep(540, now, 0.15, 0.05);
+          beep(680, now + 0.12, 0.18, 0.05);
+          beep(860, now + 0.24, 0.25, 0.05);
+        } else {
+          beep(520, now, 0.14, 0.05);
+          beep(680, now + 0.10, 0.18, 0.05);
+        }
+      } catch (e) {}
+    }
+
+    function renderJournal() {
+      if (!Array.isArray(state.log)) state.log = [];
+      el.journalList.innerHTML = state.log.map(item => {
+        const text = typeof item === "string" ? item : item.text;
+        const kind = typeof item === "string" ? "" : (item.kind || "");
+        return `<div class="journal-item ${kind}">${escapeHtml(text)}</div>`;
+      }).join("") || `<div class="journal-item">Пока город держится. Но небо здесь никогда не бывает совсем нейтральным.</div>`;
+    }
+
+    function pushLog(text, kind = "") {
+      if (!Array.isArray(state.log)) state.log = [];
+      const line = `[${getElapsedLabel()}] ${text}`;
+      state.log.unshift({ text: line, kind });
+      state.log = state.log.slice(0, 8);
+      renderJournal();
+    }
+
+    function getThreatLabel() {
+      if (state.failed) return "Оборона пробита";
+
+      const nextTank = state.tankRaidQuestions.find(q => !state.tankRaidDone.includes(q));
+      if (nextTank && state.current >= nextTank - 2) return "На подступах замечена бронетехника";
+      if (state.ambushQuestion && !state.ambushResolved && state.current >= state.ambushQuestion - 3) return "В небе тревожное движение";
+      if (state.remainingTime <= 70 || state.wrongCount >= 6) return "Истребители уже близко";
+      if (state.remainingTime <= 160 || state.wrongCount >= 4) return "Высокая вероятность удара";
+      if (state.remainingTime <= 260 || state.wrongCount >= 2) return "Напряжение растёт";
+      return "Обстановка напряжённая, но стабильная";
+    }
+
+    function updateThreatVisuals() {
+      const danger = state.remainingTime <= 150 || state.wrongCount >= 4 || state.jetSeen || state.failed;
+      el.cityScene.classList.toggle("danger", danger && !state.failed);
+      el.attackJet.classList.toggle("show", !el.attackJet.classList.contains("shot-down") && (state.failed || state.jetSeen || state.remainingTime <= 100 || state.wrongCount >= 5));
+    }
+
+    function updateStats() {
+      state.built = countBuilt();
+      el.foodValue.textContent = state.food;
+      el.folkValue.textContent = state.folk;
+      el.guardValue.textContent = state.guard;
+      el.builtValue.textContent = `${state.built}/${stages.length}`;
+      el.scoreValue.textContent = `${state.correctCount} / ${state.wrongCount}`;
+      el.timeValue.textContent = formatTime(state.remainingTime);
+
+      const progress = Math.round((state.built / stages.length) * 100);
+      el.progressBar.style.width = progress + "%";
+      el.progressText.textContent = progress + "%";
+      el.threatText.textContent = getThreatLabel();
+
+      if (state.failed) el.cityScene.classList.add("invaded");
+      else el.cityScene.classList.remove("invaded");
+
+      updateThreatVisuals();
+    }
+
+    function updateCitizensVisibility() {
+      citizenEls.forEach(c => {
+        c.el.classList.toggle("active", state.built >= c.threshold && !state.failed);
+      });
+    }
+
+    function applyStageStateToDom() {
+      stages.forEach((stage, index) => {
+        const node = document.getElementById(stage.id);
+        if (!node) return;
+        node.classList.remove("built", "destroyed");
+        if (state.stageStatus[index] === "built") node.classList.add("built");
+        if (state.stageStatus[index] === "destroyed") node.classList.add("built", "destroyed");
+      });
+      updateCitizensVisibility();
+    }
+
+    function burstAt(element, isDark = false) {
+      const scene = el.cityScene;
+      const sceneRect = scene.getBoundingClientRect();
+      const rect = element.getBoundingClientRect();
+      const x = rect.left - sceneRect.left + rect.width / 2;
+      const y = rect.top - sceneRect.top + rect.height / 3;
+
+      for (let i = 0; i < 14; i++) {
+        const p = document.createElement("span");
+        p.className = "burst";
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        const dx = (Math.random() * 120 - 60) + "px";
+        const dy = (-30 - Math.random() * 90) + "px";
+        p.style.setProperty("--dx", dx);
+        p.style.setProperty("--dy", dy);
+        if (isDark) {
+          p.style.background = "radial-gradient(circle,#ffd4b0 0,#ff7d57 60%,rgba(255,120,87,0) 70%)";
+        }
+        el.sceneParticles.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    function launchMissiles(intercepted = true) {
+      if (!hasStage("pvo")) return;
+      const pvoEl = document.getElementById("pvo");
+      const sceneRect = el.cityScene.getBoundingClientRect();
+      const pvoRect = pvoEl.getBoundingClientRect();
+      const baseX = pvoRect.left - sceneRect.left + pvoRect.width * 0.64;
+      const baseY = pvoRect.top - sceneRect.top + pvoRect.height * 0.32;
+
+      [0, 1, 2].forEach((n) => {
+        const trail = document.createElement("span");
+        trail.className = "missile-trail";
+        trail.style.left = `${baseX + (n * 8) - 10}px`;
+        trail.style.top = `${baseY + (n * 6)}px`;
+        trail.style.transform = `rotate(${-28 - n * 6}deg)`;
+        trail.style.animationDelay = `${n * 70}ms`;
+        el.sceneParticles.appendChild(trail);
+        setTimeout(() => trail.remove(), 900);
+      });
+
+      if (intercepted) {
+        setTimeout(() => {
+          const fake = document.createElement("div");
+          fake.style.position = "absolute";
+          fake.style.left = `${randInt(58, 78)}%`;
+          fake.style.top = `${randInt(16, 28)}%`;
+          fake.style.width = "1px";
+          fake.style.height = "1px";
+          el.cityScene.appendChild(fake);
+          burstAt(fake, false);
+          setTimeout(() => fake.remove(), 60);
+        }, 320);
+      }
+    }
+
+    function animateJetShotDown() {
+      el.interceptFlash.classList.remove("show");
+      void el.interceptFlash.offsetWidth;
+      el.interceptFlash.classList.add("show");
+
+      el.attackJet.classList.remove("show", "shot-down");
+      void el.attackJet.offsetWidth;
+      el.attackJet.classList.add("show", "shot-down");
+
+      setTimeout(() => {
+        el.attackJet.classList.remove("shot-down", "show");
+      }, 1300);
+    }
+
+    function animateTankRaid(stopped = false) {
+      el.cityScene.classList.add("tank-attack", "under-attack");
+      el.tankRaid.classList.remove("show", "repelled");
+      void el.tankRaid.offsetWidth;
+      if (stopped) el.tankRaid.classList.add("repelled");
+      el.tankRaid.classList.add("show");
+
+      if (!stopped) {
+        setTimeout(() => {
+          el.groundBlast.classList.remove("show");
+          void el.groundBlast.offsetWidth;
+          el.groundBlast.style.left = `${randInt(22, 78)}%`;
+          el.groundBlast.classList.add("show");
+        }, 2900);
+      }
+
+      setTimeout(() => {
+        el.cityScene.classList.remove("tank-attack");
+      }, 2200);
+
+      setTimeout(() => {
+        if (!state.failed) el.cityScene.classList.remove("under-attack");
+        el.tankRaid.classList.remove("show", "repelled");
+        el.groundBlast.classList.remove("show");
+      }, 5600);
+    }
+
+    function flashAttackScene(ms = 4200) {
+      clearTimeout(attackTimeout);
+      el.cityScene.classList.add("under-attack");
+      state.jetSeen = true;
+      attackTimeout = setTimeout(() => {
+        if (!state.failed) el.cityScene.classList.remove("under-attack");
+      }, ms);
+    }
+
+    function buildOrRepairNext() {
+      let repaired = false;
+      let index = state.stageStatus.findIndex(v => v === "destroyed");
+      if (index !== -1) repaired = true;
+      else index = state.stageStatus.findIndex(v => v === "hidden");
+      if (index === -1) return null;
+
+      state.stageStatus[index] = "built";
+      const stage = stages[index];
+      const node = document.getElementById(stage.id);
+      if (node) {
+        node.classList.remove("destroyed");
+        node.classList.add("built");
+        burstAt(node);
+      }
+      state.built = countBuilt();
+      updateCitizensVisibility();
+      playTone("build");
+      return { stage, repaired };
+    }
+
+    function damageBuiltStage() {
+      const builtIndexes = state.stageStatus
+        .map((v, i) => ({ v, i }))
+        .filter(x => x.v === "built")
+        .map(x => x.i);
+
+      if (!builtIndexes.length) return null;
+      const priority = builtIndexes[builtIndexes.length - 1];
+      state.stageStatus[priority] = "destroyed";
+      const stage = stages[priority];
+      const node = document.getElementById(stage.id);
+      if (node) {
+        node.classList.add("built", "destroyed");
+        burstAt(node, true);
+      }
+      state.built = countBuilt();
+      updateCitizensVisibility();
+      return stage;
+    }
+
+    function renderQuestion() {
+      if (state.finished) return;
+      if (state.current >= roundQuestions.length) {
+        finishRound();
+        return;
+      }
+
+      const item = roundQuestions[state.current];
+      el.questionNumber.textContent = `Вопрос ${state.current + 1} из ${QUESTIONS_PER_ROUND}`;
+      el.questionText.textContent = item.q;
+      el.answersBox.innerHTML = "";
+      state.answered = false;
+
+      item.answers.forEach((answerText, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.textContent = answerText;
+        btn.addEventListener("click", () => handleAnswer(index));
+        el.answersBox.appendChild(btn);
+      });
+
+      el.feedbackBox.className = "feedback";
+
+      const nextTank = state.tankRaidQuestions.find(q => !state.tankRaidDone.includes(q));
+      if (nextTank && state.current === nextTank - 2) {
+        el.feedbackBox.textContent = "По внешнему периметру замечено движение бронетехники. Сейчас ошибка может стоить особенно дорого.";
+      } else if (state.ambushQuestion && !state.ambushResolved && state.current === state.ambushQuestion - 2) {
+        el.feedbackBox.textContent = "Поступают тревожные сигналы: возможно резкое обострение в небе. Сейчас особенно важно отвечать точно.";
+      } else {
+        el.feedbackBox.textContent = "Выбери правильный ответ и усили городской контур.";
+      }
+    }
+
+    function triggerTankRaid(kind = "pressure") {
+      if (state.finished) return { stopped:true, damaged:[], text:"" };
+
+      const groundDefense = getGroundDefenseScore();
+      const stopped = groundDefense >= 17 || (groundDefense >= 13 && Math.random() < 0.55);
+
+      animateTankRaid(stopped);
+      state.jetSeen = true;
+      playTone("strike");
+
+      if (stopped) {
+        state.food = Math.max(0, state.food - 2);
+        const text = "Танковая колонна подошла к окраинам, но её остановили на подступах. Город потерял часть ресурсов, зато кварталы устояли.";
+        pushLog("Танковый рейд был остановлен на подступах к городу.", "ok");
+        return { stopped:true, damaged:[], text };
+      }
+
+      const hits = kind === "major" ? 2 : 1;
+      const damaged = [];
+      for (let i = 0; i < hits; i++) {
+        const d = damageBuiltStage();
+        if (d) damaged.push(d.label);
+      }
+
+      state.food = Math.max(0, state.food - (kind === "major" ? 10 : 6));
+      state.folk = Math.max(0, state.folk - (kind === "major" ? 3 : 2));
+      state.guard = Math.max(0, state.guard - (kind === "major" ? 4 : 2));
+      state.tankHits += damaged.length;
+
+      const text = damaged.length
+        ? `Танки прорвались и повредили: ${damaged.join(", ")}.`
+        : `Танковый рейд ударил по окраинам и ещё сильнее расшатал оборону.`;
+
+      pushLog(`Танковый удар: ${damaged.length ? damaged.join(", ") : "ущерб по внешнему периметру"}.`, "bad");
+      return { stopped:false, damaged, text };
+    }
+
+    function triggerAirStrike(kind = "error") {
+      if (state.finished) return { intercepted:false, damaged:null, text:"" };
+
+      flashAttackScene(kind === "ambush" ? 5400 : 4200);
+      playTone("strike");
+
+      const defense = getAirDefenseScore();
+      const strong = defense >= (kind === "ambush" ? 16 : 12);
+      const medium = defense >= (kind === "ambush" ? 11 : 8);
+      const intercepted = strong || (medium && Math.random() < 0.55);
+
+      if (hasStage("pvo")) launchMissiles(intercepted);
+
+      if (intercepted) {
+        state.food = Math.max(0, state.food - (kind === "ambush" ? 2 : 1));
+        state.guard += kind === "ambush" ? 1 : 0;
+
+        let text;
+        if (hasStage("pvo")) {
+          state.jetKills += 1;
+          animateJetShotDown();
+          playTone("intercept");
+          text = kind === "ambush"
+            ? "Резкое обострение: истребители вышли на удар, но радар и ПВО сработали вовремя. Самолёт сбит, город отделался напряжением и небольшим расходом ресурсов."
+            : "Авиаудар был сорван: ПВО отработало, самолёт сбит, потери минимальны.";
+          pushLog("ПВО сбило самолёт, и удар не достиг кварталов.", "ok");
+        } else {
+          text = "Авиаудар не достиг цели: раннее обнаружение и манёвр защиты спасли город.";
+          pushLog("Воздушная угроза была отражена без прямого попадания.", "ok");
+        }
+
+        return { intercepted:true, damaged:null, text };
+      }
+
+      const damaged = damageBuiltStage();
+      state.food = Math.max(0, state.food - (kind === "ambush" ? 8 : 4));
+      state.folk = Math.max(0, state.folk - (kind === "ambush" ? 2 : 1));
+      state.guard = Math.max(0, state.guard - (kind === "ambush" ? 3 : 2));
+
+      let text = "Удар прошёл через ослабленную защиту и нанёс городу новый ущерб.";
+      if (damaged) {
+        text += ` Повреждён объект: ${damaged.label}.`;
+        pushLog(`Авиаудар повредил объект: ${damaged.label}.`, "bad");
+      } else {
+        pushLog("Авиаудар пришёлся по открытому участку города и ещё сильнее ослабил его.", "bad");
+      }
+
+      return { intercepted:false, damaged, text };
+    }
+
+    function triggerAmbush() {
+      if (state.finished || state.ambushResolved || state.ambushQuestion === null) return null;
+      state.ambushResolved = true;
+      state.jetSeen = true;
+      showToast("Серьёзное обострение в небе.");
+      return triggerAirStrike("ambush");
+    }
+
+    function generateWinNarrative() {
+      return `К финалу раунда город уже не выглядел набором уязвимых кварталов. Построено ${state.built} из ${stages.length} объектов, оборона достигла ${state.guard}, население удержалось на уровне ${state.folk}, точных ответов набралось ${state.correctCount}, а ПВО сбило ${state.jetKills} самолётов. Это не решает сам конфликт, но показывает: инфраструктура, раннее обнаружение и координация меняют исход кризиса.`;
+    }
+
+    function generateLoseNarrative(reason) {
+      return `${reason} К концу раунда город остался слишком ослабленным: часть объектов была повреждена, ресурсов не хватило, а оборона не смогла закрыть все угрозы. Здесь всё жёстко и честно: слабая инфраструктура в условиях конфликта долго не держится.`;
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (state.answered || state.finished) return;
+      state.answered = true;
+
+      const item = roundQuestions[state.current];
+      const buttons = [...el.answersBox.querySelectorAll(".answer")];
+      const isCorrect = selectedIndex === item.correct;
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === item.correct) btn.classList.add("correct");
+        if (i === selectedIndex && i !== item.correct) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        state.correctCount += 1;
+
+        const result = buildOrRepairNext() || {
+          stage:{ label:"Устойчивость системы", food:4, folk:1, guard:1, id:null },
+          repaired:false
+        };
+
+        state.food += result.stage.food;
+        state.folk += result.stage.folk;
+        state.guard += result.stage.guard;
+
+        const detail = stageFlavor[result.stage.id] || randomPick(successFlavor);
+        el.feedbackBox.className = "feedback ok";
+        el.feedbackBox.textContent =
+          `${randomPick(successFlavor)} ${result.repaired ? "Объект восстановлен." : "Новый объект введён."} ${detail} Награда: +${result.stage.food} ресурсов, +${result.stage.folk} к населению, +${result.stage.guard} к обороне.`;
+
+        pushLog(`${result.repaired ? "Восстановлено" : "Построено"}: ${result.stage.label}. ${detail}`, "ok");
+        playTone("ok");
+        showToast(`${result.repaired ? "Восстановлено" : "Построено"}: ${result.stage.label}.`);
+      } else {
+        state.wrongCount += 1;
+        state.food = Math.max(0, state.food - 6);
+        state.folk = Math.max(0, state.folk - 1);
+        state.guard = Math.max(0, state.guard - 1);
+
+        let feedbackText = randomPick(wrongFlavor) + " Потери: −6 ресурсов, −1 к населению и −1 к обороне.";
+        pushLog(randomPick(wrongFlavor), "bad");
+
+        if ((state.current >= 3 || state.built >= 3) && Math.random() < 0.42) {
+          const strikeLead = randomPick(airstrikeFlavor);
+          const result = triggerAirStrike("error");
+          feedbackText = `${strikeLead} ${result.text} Потери по ошибке уже учтены.`;
+          showToast(result.intercepted && hasStage("pvo") ? "ПВО сбило самолёт." : "Авиаудар по городу.");
+        } else if ((state.current >= 6 || state.built >= 5) && Math.random() < 0.18) {
+          const tankLead = randomPick(tankFlavor);
+          const tankResult = triggerTankRaid("pressure");
+          feedbackText = `${tankLead} ${tankResult.text} Потери по ошибке уже учтены.`;
+          showToast(tankResult.stopped ? "Танковый рейд остановлен." : "Танковый удар по окраинам.");
+        } else {
+          showToast("Неверно. Город ослаблен.");
+          playTone("bad");
+        }
+
+        el.feedbackBox.className = "feedback bad";
+        el.feedbackBox.textContent = feedbackText;
+      }
+
+      updateStats();
+      saveState();
+
+      if (state.wrongCount >= MAX_WRONG_BEFORE_COLLAPSE) {
+        setTimeout(() => loseRound("Слишком много ошибок сорвали и развитие, и оборону. Система города начала рассыпаться быстрее, чем её удавалось поддерживать."), 1200);
+        return;
+      }
+
+      if (state.food <= 0 || state.folk <= 0) {
+        setTimeout(() => loseRound("Город исчерпал критически важные ресурсы и население перестало выдерживать давление кризиса."), 1200);
+        return;
+      }
+
+      setTimeout(() => {
+        state.current += 1;
+        let postEvent = null;
+
+        if (!state.ambushResolved && state.ambushQuestion !== null && state.current === state.ambushQuestion - 1) {
+          postEvent = triggerAmbush();
+          updateStats();
+          saveState();
+
+          if (postEvent && !postEvent.intercepted && (state.built <= 2 || state.guard <= 2 || state.food <= 0 || state.folk <= 0)) {
+            setTimeout(() => {
+              loseRound("Серьёзное обострение застало город недостаточно защищённым. Авиаудар пробил оборону и сорвал попытку удержать устойчивость.");
+            }, 900);
+            return;
+          }
+        }
+
+        const nextQuestionNumber = state.current + 1;
+        if (!state.finished && state.tankRaidQuestions.includes(nextQuestionNumber) && !state.tankRaidDone.includes(nextQuestionNumber)) {
+          state.tankRaidDone.push(nextQuestionNumber);
+          postEvent = triggerTankRaid(nextQuestionNumber >= 13 ? "major" : "pressure");
+          updateStats();
+          saveState();
+
+          if (postEvent && !postEvent.stopped && (state.food <= 0 || state.folk <= 0 || state.guard <= 0)) {
+            setTimeout(() => {
+              loseRound("Танковый рейд пробил внешний контур города и добил ослабленную инфраструктуру.");
+            }, 900);
+            return;
+          }
+        }
+
+        saveState();
+        if (state.current >= roundQuestions.length) {
+          finishRound();
+        } else {
+          renderQuestion();
+          if (postEvent && postEvent.text) {
+            if ("intercepted" in postEvent) {
+              el.feedbackBox.className = postEvent.intercepted ? "feedback ok" : "feedback bad";
+              el.feedbackBox.textContent = postEvent.text + (postEvent.intercepted ? " Город продолжает развитие." : " Теперь всё зависит от восстановления и следующих ответов.");
+            } else {
+              el.feedbackBox.className = postEvent.stopped ? "feedback ok" : "feedback bad";
+              el.feedbackBox.textContent = postEvent.text + (postEvent.stopped ? " Кварталы удержались." : " Город ослаблен, но ещё держится.");
+            }
+          }
+        }
+      }, 1650);
+    }
+
+    function finishRound() {
+      if (state.finished) return;
+
+      const enoughCorrect = state.correctCount >= MIN_CORRECT_TO_WIN;
+      const enoughDefense = state.built >= 11 && state.guard >= 12;
+      const keyDefenseReady = hasStage("radar") && hasStage("pvo");
+
+      if (enoughCorrect && enoughDefense && keyDefenseReady) {
+        winRound();
+      } else {
+        let reason = "К финалу раунда город остался недостаточно устойчивым: инфраструктура выросла, но критическая защита не была собрана полностью.";
+        if (!enoughCorrect) reason = `Недостаточно верных ответов: нужно минимум ${MIN_CORRECT_TO_WIN}, а у тебя ${state.correctCount}.`;
+        else if (!enoughDefense) reason = "Даже к финалу не хватило построек и оборонного потенциала, чтобы считать город устойчивым.";
+        else if (!keyDefenseReady) reason = "Без радара и ПВО город слишком уязвим перед новым обострением.";
+        loseRound(reason);
+      }
+    }
+
+    function winRound() {
+      state.finished = true;
+      state.failed = false;
+      state.endReason = generateWinNarrative();
+      stopTimer();
+      saveState();
+
+      el.finalFood.textContent = state.food;
+      el.finalFolk.textContent = state.folk;
+      el.finalGuard.textContent = state.guard;
+      el.finalCorrect.textContent = state.correctCount;
+      el.winText.textContent = state.endReason;
+      el.winOverlay.classList.add("show");
+
+      el.questionNumber.textContent = "Раунд завершён";
+      el.questionText.textContent = "Город удержал устойчивость. В новом раунде выпадет другая случайная двадцатка вопросов.";
+      el.answersBox.innerHTML = "";
+      el.feedbackBox.className = "feedback ok";
+      el.feedbackBox.textContent = "Победа. Город не решил исторический конфликт, но выстроил более прочную инфраструктуру и защиту.";
+      pushLog("Город устоял. Инфраструктура, оборона и точные решения сработали вместе.", "ok");
+      playTone("win");
+      updateStats();
+    }
+
+    function loseRound(reason) {
+      if (state.finished) return;
+      state.finished = true;
+      state.failed = true;
+      state.endReason = generateLoseNarrative(reason);
+      stopTimer();
+      saveState();
+
+      el.loseFood.textContent = state.food;
+      el.loseFolk.textContent = state.folk;
+      el.loseGuard.textContent = state.guard;
+      el.loseWrong.textContent = state.wrongCount;
+      el.loseText.textContent = state.endReason;
+      el.loseOverlay.classList.add("show");
+
+      el.questionNumber.textContent = "Раунд проигран";
+      el.questionText.textContent = "Раунд окончен. Запусти новую игру, чтобы получить новую случайную подборку вопросов.";
+      el.answersBox.innerHTML = "";
+      el.feedbackBox.className = "feedback bad";
+      el.feedbackBox.textContent = "Поражение. Город оказался слабее накопленного давления.";
+      pushLog("Город не выдержал раунд. Кризис оказался сильнее накопленной устойчивости.", "bad");
+      playTone("lose");
+      updateStats();
+
+      stages.forEach((stage, idx) => {
+        if (state.stageStatus[idx] === "built") {
+          setTimeout(() => {
+            state.stageStatus[idx] = "destroyed";
+            applyStageStateToDom();
+            const node = document.getElementById(stage.id);
+            if (node) burstAt(node, true);
+          }, idx * 90);
+        }
+      });
+    }
+
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(() => {
+        if (state.finished) return;
+        state.remainingTime = Math.max(0, state.remainingTime - 1);
+        updateStats();
+        saveState();
+        if (state.remainingTime <= 0) {
+          loseRound("Время истекло. В условиях затяжного конфликта промедление само по себе превращается в поражающий фактор.");
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function pingPong(ms, duration) {
+      const phase = Math.floor(ms / duration) % 2;
+      const t = (ms % duration) / duration;
+      return phase === 0 ? t : 1 - t;
+    }
+
+    function interpolatePath(path, t) {
+      if (path.length === 1) return path[0];
+      const segmentLengths = [];
+      let total = 0;
+
+      for (let i = 0; i < path.length - 1; i++) {
+        const dx = path[i + 1].x - path[i].x;
+        const dy = path[i + 1].y - path[i].y;
+        const len = Math.hypot(dx, dy);
+        segmentLengths.push(len);
+        total += len;
+      }
+
+      let dist = t * total;
+      for (let i = 0; i < segmentLengths.length; i++) {
+        if (dist <= segmentLengths[i]) {
+          const localT = segmentLengths[i] === 0 ? 0 : dist / segmentLengths[i];
+          return {
+            x: path[i].x + (path[i + 1].x - path[i].x) * localT,
+            y: path[i].y + (path[i + 1].y - path[i].y) * localT
+          };
+        }
+        dist -= segmentLengths[i];
+      }
+      return path[path.length - 1];
+    }
+
+    function animateCitizens(ts) {
+      citizenEls.forEach(citizen => {
+        if (state.built < citizen.threshold || state.failed) {
+          citizen.el.classList.remove("active");
+          return;
+        }
+
+        citizen.el.classList.add("active");
+        const t = pingPong(ts + citizen.offset, citizen.duration);
+        const p = interpolatePath(citizen.path, t);
+        const p2 = interpolatePath(citizen.path, Math.min(1, t + 0.01));
+        const dir = p2.x >= p.x ? 1 : -1;
+        const bob = Math.sin((ts + citizen.offset) / 140) * 1.4;
+
+        citizen.el.style.left = `${p.x}%`;
+        citizen.el.style.top = `${p.y}%`;
+        citizen.el.style.transform = `translate(-50%, -100%) translateY(${bob}px) scaleX(${dir})`;
+      });
+
+      requestAnimationFrame(animateCitizens);
+    }
+
+    function getOutcomeLabel() {
+      if (!state.finished) return "Промежуточный отчёт по городу";
+      return state.failed ? "Отчёт о срыве устойчивости города" : "Отчёт об устойчивости города";
+    }
+
+    function exportResultsToWord() {
+      const title = getOutcomeLabel();
+      const status = state.finished
+        ? (state.failed ? "Поражение" : "Победа")
+        : "Раунд ещё идёт";
+
+      const summary = state.finished
+        ? state.endReason
+        : `Раунд продолжается. Сейчас у города ${state.correctCount} верных ответов и ${state.wrongCount} ошибок. Построено ${state.built} из ${stages.length} объектов.`;
+
+      const builtNames = stages.map((s, i) => {
+        const status = state.stageStatus[i];
+        if (status === "built") return `<li>${escapeHtml(s.label)} — действует</li>`;
+        if (status === "destroyed") return `<li>${escapeHtml(s.label)} — повреждён</li>`;
+        return "";
+      }).join("") || "<li>Пока ничего не построено.</li>";
+
+      const logItems = (state.log || []).map(item => {
+        const text = typeof item === "string" ? item : item.text;
+        return `<li>${escapeHtml(text)}</li>`;
+      }).join("") || "<li>Записей пока нет.</li>";
+
+      const html = `
+<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(title)}</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif; color:#1d1d1d; line-height:1.5; margin:32px;}
+  h1{font-size:24px; margin:0 0 8px;}
+  h2{font-size:18px; margin:22px 0 10px;}
+  p{margin:0 0 10px;}
+  .meta{color:#555; margin-bottom:18px;}
+  table{border-collapse:collapse; width:100%; margin:10px 0 16px;}
+  th,td{border:1px solid #999; padding:8px 10px; text-align:left;}
+  th{background:#f1f1f1;}
+  .ok{color:#0b6a22; font-weight:700;}
+  .bad{color:#8a1d16; font-weight:700;}
+  ul{margin:8px 0 0 18px;}
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(title)}</h1>
+  <p class="meta">Сгенерировано: ${escapeHtml(new Date().toLocaleString("ru-RU"))}</p>
+
+  <table>
+    <tr><th>Статус</th><td class="${state.failed ? "bad" : "ok"}">${escapeHtml(status)}</td></tr>
+    <tr><th>Текущий вопрос</th><td>${state.current + (state.finished ? 0 : 1)} / ${QUESTIONS_PER_ROUND}</td></tr>
+    <tr><th>Верно / Ошибки</th><td>${state.correctCount} / ${state.wrongCount}</td></tr>
+    <tr><th>Построено</th><td>${state.built} / ${stages.length}</td></tr>
+    <tr><th>Ресурсы</th><td>${state.food}</td></tr>
+    <tr><th>Население</th><td>${state.folk}</td></tr>
+    <tr><th>Оборона</th><td>${state.guard}</td></tr>
+    <tr><th>Сбитые самолёты</th><td>${state.jetKills}</td></tr>
+    <tr><th>Танковые рейды</th><td>${state.tankRaidDone.length}</td></tr>
+    <tr><th>Повреждения от танков</th><td>${state.tankHits}</td></tr>
+    <tr><th>Оставшееся время</th><td>${escapeHtml(formatTime(state.remainingTime))}</td></tr>
+    <tr><th>Внезапное обострение</th><td>${state.ambushQuestion === null ? "Не выпадало" : (state.ambushResolved ? "Произошло" : "Ещё возможно")}</td></tr>
+  </table>
+
+  <h2>Итог</h2>
+  <p>${escapeHtml(summary)}</p>
+
+  <h2>Состояние объектов</h2>
+  <ul>${builtNames}</ul>
+
+  <h2>Лента событий</h2>
+  <ul>${logItems}</ul>
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g, "-");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Palestine_City_Report_${stamp}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast("Word-файл скачан.");
+    }
+
+    function restartGame(fullClear = false) {
+      state.current = 0;
+      state.food = 18;
+      state.folk = 8;
+      state.guard = 0;
+      state.built = 0;
+      state.answered = false;
+      state.finished = false;
+      state.failed = false;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.remainingTime = ROUND_TIME_SEC;
+      state.roundIds = [];
+      state.log = [];
+      state.endReason = "";
+      state.jetSeen = false;
+      state.jetKills = 0;
+      state.tankHits = 0;
+      state.tankRaidQuestions = [];
+      state.tankRaidDone = [];
+      state.stageStatus = Array(stages.length).fill("hidden");
+
+      prepareRound();
+
+      if (fullClear) clearState();
+
+      pushLog("Раунд начался. Город делает ставку на точность, строительство, ПВО и раннюю оборону.", "warn");
+      applyStageStateToDom();
+      renderJournal();
+      updateStats();
+      renderQuestion();
+      saveState();
+      startTimer();
+      el.winOverlay.classList.remove("show");
+      el.loseOverlay.classList.remove("show");
+      el.cityScene.classList.remove("under-attack", "invaded", "tank-attack");
+      el.attackJet.classList.remove("show", "shot-down");
+      el.tankRaid.classList.remove("show", "repelled");
+      showToast("Новый раунд начался.");
+    }
+
+    el.restartBtn.addEventListener("click", () => restartGame(true));
+    el.resetProgressBtn.addEventListener("click", () => {
+      clearState();
+      restartGame(true);
+      showToast("Сохранение очищено.");
+    });
+    el.exportBtn.addEventListener("click", exportResultsToWord);
+    el.exportWinBtn.addEventListener("click", exportResultsToWord);
+    el.exportLoseBtn.addEventListener("click", exportResultsToWord);
+    el.playAgainBtn.addEventListener("click", () => restartGame(true));
+    el.tryAgainBtn.addEventListener("click", () => restartGame(true));
+    el.closeWinBtn.addEventListener("click", () => el.winOverlay.classList.remove("show"));
+    el.closeLoseBtn.addEventListener("click", () => el.loseOverlay.classList.remove("show"));
+
+    loadState();
+    restoreRoundFromState();
+    applyStageStateToDom();
+    renderJournal();
+    updateStats();
+    requestAnimationFrame(animateCitizens);
+
+    if (!state.log.length && !state.finished && state.current === 0 && state.built === 0) {
+      pushLog("Первое утро раунда: город ещё мал, а небо уже заставляет думать о защите. И да, теперь ещё и бронетехника иногда приходит без приглашения.", "warn");
+      saveState();
+    }
+
+    if (state.finished) {
+      if (state.failed) {
+        el.loseFood.textContent = state.food;
+        el.loseFolk.textContent = state.folk;
+        el.loseGuard.textContent = state.guard;
+        el.loseWrong.textContent = state.wrongCount;
+        el.loseText.textContent = state.endReason || generateLoseNarrative("Город уже был сорван в предыдущем раунде.");
+        el.loseOverlay.classList.add("show");
+        el.questionNumber.textContent = "Раунд проигран";
+        el.questionText.textContent = "Раунд окончен. Запусти новую игру, чтобы получить новую случайную подборку вопросов.";
+        el.answersBox.innerHTML = "";
+        el.feedbackBox.className = "feedback bad";
+        el.feedbackBox.textContent = "Поражение сохранено. У города не хватило запаса устойчивости.";
+      } else {
+        el.finalFood.textContent = state.food;
+        el.finalFolk.textContent = state.folk;
+        el.finalGuard.textContent = state.guard;
+        el.finalCorrect.textContent = state.correctCount;
+        el.winText.textContent = state.endReason || generateWinNarrative();
+        el.winOverlay.classList.add("show");
+        el.questionNumber.textContent = "Раунд завершён";
+        el.questionText.textContent = "Город удержал устойчивость. В новом раунде выпадет другая случайная двадцатка вопросов.";
+        el.answersBox.innerHTML = "";
+        el.feedbackBox.className = "feedback ok";
+        el.feedbackBox.textContent = "Победа сохранена. Город пока держится.";
+      }
+    } else {
+      renderQuestion();
+      startTimer();
+    }
+  </script>
+</body>
+</html>
